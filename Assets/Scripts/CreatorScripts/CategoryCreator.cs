@@ -55,7 +55,11 @@ public class CategoryCreator : MonoBehaviour
         WARNING_ZEROPROMPTS = "La categoría no tiene suficientes enunciados.",
         WARNING_ZEROPROMPTS_EN = "The category does not have enough prompts.",
         WARNING_EMPTYDESC = "La categoría no tiene una descripción.",
-        WARNING_EMPTYDESC_EN = "The category must have a description."
+        WARNING_EMPTYDESC_EN = "The category must have a description.",
+        WARNING_TITLEINUSE = "Ya existe una categoría con ese nombre.",
+        WARNING_TITLEINUSE_EN = "A category with that name already exists.",
+        WARNING_SAVEERROR = "No se pudo guardar la categoría.",
+        WARNING_SAVEERROR_EN = "The category could not be saved."
     ;
 
     // Start is called before the first frame update
@@ -254,21 +258,32 @@ public class CategoryCreator : MonoBehaviour
             failSound.PlayClip();
             return;
         }
-        successSound.PlayClip();
         Category newCustomCategory = new() { title = categoryTitle, description = description, iconName = iconName, questions = questions };
         string categoryString = JsonUtility.ToJson(newCustomCategory);
         CreateCustomDirectory();
-        string origPath;
-        string savePath = Const.customDirectory + "/" + categoryTitle.Replace(' ', '_') + ".json";
-        if (!Config.creatingNewCategory)
-            origPath = origFilePath;
-        else
-            origPath = savePath;
-        using StreamWriter streamWriter = new(origPath);
-        streamWriter.Write(categoryString);
-        streamWriter.Close();
-        if (!Config.creatingNewCategory)
-            File.Move(origPath, savePath);
+        string previousPath = Config.creatingNewCategory ? null : origFilePath;
+        string savePath = CustomCategoryFiles.GetPathForTitle(categoryTitle);
+        // Never overwrite a different category: neither one with the same title nor one saved in the same file.
+        if (CustomCategoryFiles.IsTitleInUse(categoryTitle, previousPath) ||
+            CustomCategoryFiles.WouldOverwriteOtherFile(savePath, previousPath))
+        {
+            failSound.PlayClip();
+            StartCoroutine(ShowWarningText(Const.EnglishLocaleActive() ? WARNING_TITLEINUSE_EN : WARNING_TITLEINUSE));
+            return;
+        }
+        try
+        {
+            CustomCategoryFiles.Save(categoryString, savePath, previousPath);
+        }
+        catch (Exception e)
+        {
+            Debug.LogException(e);
+            failSound.PlayClip();
+            StartCoroutine(ShowWarningText(Const.EnglishLocaleActive() ? WARNING_SAVEERROR_EN : WARNING_SAVEERROR));
+            return;
+        }
+        origFilePath = savePath;
+        successSound.PlayClip();
         sceneLoader.LoadLastScene();
     }
 
