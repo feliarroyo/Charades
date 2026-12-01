@@ -24,6 +24,9 @@ public class RoundGameplay : MonoBehaviour
     public bool isRoundOver = false;
     public static RoundGameplay round;
     private string correctString, skipString, timeOverString;
+    // After an answer, the device must go back to an upright position before tilting can answer again.
+    private bool waitingForNeutralTilt = false;
+    private const float NEUTRAL_TILT_THRESHOLD = 0.5f; // lower than the 0.7 answer threshold, to avoid flickering
 
     // Start is called before the first frame update
     void Start()
@@ -75,9 +78,9 @@ public class RoundGameplay : MonoBehaviour
 
         // Windows/Editor controls
 #if UNITY_EDITOR || UNITY_STANDALONE_WIN
-        if (Input.GetButton("Pass"))
+        if (Input.GetButtonDown("Pass"))
             AnswerPrompt(true);
-        else if (Input.GetButton("Fail"))
+        else if (Input.GetButtonDown("Fail"))
             AnswerPrompt(false);
 #endif
 
@@ -95,6 +98,12 @@ public class RoundGameplay : MonoBehaviour
     {
         Vector3 tilting = new(Input.acceleration.x, Input.acceleration.y, Input.acceleration.z);
         // gyroTest.text = tilting.ToString();
+        if (waitingForNeutralTilt)
+        {
+            if (Mathf.Abs(tilting.z) < NEUTRAL_TILT_THRESHOLD)
+                waitingForNeutralTilt = false;
+            return;
+        }
         if ((tilting.x > 0.3f) || (tilting.x < -0.3f) || (tilting.z > 0.9f) || (tilting.z < -0.9f))
             return;
         else if (tilting.z > 0.7f)
@@ -110,6 +119,7 @@ public class RoundGameplay : MonoBehaviour
     public void AnswerPrompt(bool givePoint)
     {
         isPromptOnScreen = false;
+        waitingForNeutralTilt = true;
         if (givePoint)
         {
             IncreaseScore();
