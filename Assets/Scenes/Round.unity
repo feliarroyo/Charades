@@ -1827,7 +1827,7 @@ MonoBehaviour:
   timerText: {fileID: 1582746989}
   hasEndSound: 0
   hasTickSound: 1
-  tickSound: {fileID: 8300000, guid: df245b4c8e44caf4aa4a36b6cbe622f4, type: 3}
+  tickSound: {fileID: 8300000, guid: f396262626030144d97e97d81a69de73, type: 3}
   endSound: {fileID: 0}
 --- !u!1 &1636494911
 GameObject:
