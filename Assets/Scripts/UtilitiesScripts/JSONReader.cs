@@ -1,9 +1,8 @@
 using System.Collections;
 using System.Collections.Generic;
-using Unity.VisualScripting;
 using UnityEngine;
 
-public class JSONReader : MonoBehaviour
+public static class JSONReader
 {
     // obtains category data from a given JSON file
     public static Category GetCategory(TextAsset jsonFile){
