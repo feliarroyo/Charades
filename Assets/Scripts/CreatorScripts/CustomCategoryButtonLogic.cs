@@ -62,7 +62,7 @@ public class CustomCategoryButtonLogic : MonoBehaviour
         catToDelete.RemoveCategory();
         File.Delete(filePath);
         pathToDelete = null;
-        GetComponent<SceneLoader>().LoadScene("CategorySelect");
+        GetComponent<SceneLoader>().LoadScene(Const.SCENE_CUSTOMSELECT);
     }
 
     /// <summary>

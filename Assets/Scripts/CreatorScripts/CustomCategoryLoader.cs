@@ -110,7 +110,7 @@ public class CustomCategoryLoader : MonoBehaviour
                     Debug.LogException(e);
                     return;
                 }
-                SceneManager.LoadScene("CategorySelect");
+                SceneManager.LoadScene(SceneManager.GetActiveScene().name); // reload to show the imported category
             });
 #endif
     }

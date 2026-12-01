@@ -48,7 +48,8 @@ public static class Const
     // Scenes
     public const string SCENE_MAINMENU = "MainMenu";
     public const string SCENE_PRESENT = "Presentation";
-    public const string SCENE_CATSELECT = "CategorySelect";
+    public const string SCENE_CATSELECT = "CategorySelection";
+    public const string SCENE_CUSTOMSELECT = "CustomSelection";
     public const string SCENE_CHARADES = "Round";
     public const string SCENE_ROUNDRESULTS = "RoundResults";
     public const string SCENE_FINALRESULTS = "FinalResults";
