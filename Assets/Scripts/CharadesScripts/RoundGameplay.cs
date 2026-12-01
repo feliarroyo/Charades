@@ -16,7 +16,6 @@ public class RoundGameplay : MonoBehaviour
     public static bool isPromptOnScreen = true; // used to prevent multiple scoring/skipping at once
     public TextMeshProUGUI mainText; // contains text used for prompts and game changes
     public TextMeshProUGUI hitsText; // contains text showing points obtained
-    // public TextMeshProUGUI gyroTest;
     public SoundEffectPlayer[] sounds; // 0 = correct, 1 = pass prompt, 2 = finish
     public Timer timer;
     public bool isRoundOver = false;
@@ -95,7 +94,6 @@ public class RoundGameplay : MonoBehaviour
     private void CheckInclination()
     {
         Vector3 tilting = new(Input.acceleration.x, Input.acceleration.y, Input.acceleration.z);
-        // gyroTest.text = tilting.ToString();
         if (waitingForNeutralTilt)
         {
             if (Mathf.Abs(tilting.z) < NEUTRAL_TILT_THRESHOLD)
