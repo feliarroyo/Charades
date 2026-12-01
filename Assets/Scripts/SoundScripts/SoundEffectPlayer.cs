@@ -8,6 +8,6 @@ public class SoundEffectPlayer : MonoBehaviour
 
     public void PlayClip(){
         if (!SceneLoader.IsLoading())
-            GameObject.Find("SoundEffects").GetComponent<AudioSource>().PlayOneShot(clip);
+            AudioSources.SoundEffects.PlayOneShot(clip);
     }
 }

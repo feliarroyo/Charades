@@ -12,8 +12,8 @@ public class Config : MonoBehaviour
     void Start()
     {
         MenuConfig();
-        GameObject.Find("Music").GetComponent<AudioSource>().volume = PlayerPrefs.GetFloat("musicVolume", 0.5f);
-        GameObject.Find("SoundEffects").GetComponent<AudioSource>().volume = PlayerPrefs.GetFloat("soundVolume", 0.5f);
+        AudioSources.Music.volume = PlayerPrefs.GetFloat("musicVolume", 0.5f);
+        AudioSources.SoundEffects.volume = PlayerPrefs.GetFloat("soundVolume", 0.5f);
     }
 
     /// <summary>
@@ -22,8 +22,8 @@ public class Config : MonoBehaviour
     public static void MenuConfig(){
         Screen.orientation = ScreenOrientation.Portrait;
         Screen.sleepTimeout = SleepTimeout.SystemSetting;
-        if (!GameObject.Find("Music").GetComponent<AudioSource>().isPlaying)
-            GameObject.Find("Music").GetComponent<AudioSource>().Play();
+        if (!AudioSources.Music.isPlaying)
+            AudioSources.Music.Play();
     }
     
     /// <summary>
@@ -33,7 +33,7 @@ public class Config : MonoBehaviour
     public static void GameplayConfig(){
     // settings for gameplay (landscape / no sleep nor music)
         Screen.sleepTimeout = SleepTimeout.NeverSleep;
-        GameObject.Find("Music").GetComponent<AudioSource>().Stop();
+        AudioSources.Music.Stop();
         if (Screen.orientation == ScreenOrientation.LandscapeRight)
             Screen.orientation = ScreenOrientation.LandscapeRight;
         else
@@ -49,11 +49,11 @@ public class Config : MonoBehaviour
         switch (parameter){
             case "music":
                 PlayerPrefs.SetFloat(Const.PREF_MUSICVOLUME, value);
-                GameObject.Find("Music").GetComponent<AudioSource>().volume = PlayerPrefs.GetFloat(Const.PREF_MUSICVOLUME, 0.5f);
+                AudioSources.Music.volume = PlayerPrefs.GetFloat(Const.PREF_MUSICVOLUME, 0.5f);
                 return;
             case "sound":
                 PlayerPrefs.SetFloat(Const.PREF_SOUNDVOLUME, value);
-                GameObject.Find("SoundEffects").GetComponent<AudioSource>().volume = PlayerPrefs.GetFloat(Const.PREF_SOUNDVOLUME, 0.5f);
+                AudioSources.SoundEffects.volume = PlayerPrefs.GetFloat(Const.PREF_SOUNDVOLUME, 0.5f);
                 return;
             case "timer":
                 PlayerPrefs.SetInt(Const.PREF_ROUNDDURATION, (int) value);

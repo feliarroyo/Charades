@@ -11,10 +11,10 @@ public class MusicPlayer : MonoBehaviour
 
     void Start()
     {
-        if (!GameObject.Find("Music").GetComponent<AudioSource>().clip.Equals(clip))
+        if (AudioSources.Music.clip != clip)
         {
             PlayTrack();
-            GameObject.Find("Music").GetComponent<AudioSource>().Play();
+            AudioSources.Music.Play();
         }
     }
     
@@ -22,13 +22,13 @@ public class MusicPlayer : MonoBehaviour
     /// Sets up the player's track in the Music's Audio Source.
     /// </summary>
     public void PlayTrack(){
-        GameObject.Find("Music").GetComponent<AudioSource>().clip = this.clip;
+        AudioSources.Music.clip = this.clip;
     }
 
     /// <summary>
     /// Stops the music track currently playing.
     /// </summary>
     public static void StopMusic(){
-        GameObject.Find("Music").GetComponent<AudioSource>().Stop();
+        AudioSources.Music.Stop();
     }
 }

@@ -22,7 +22,7 @@ public class Timer : MonoBehaviour
     {
         timerOn = true;
         timeLeft = time;
-        soundPlayer = GameObject.Find("SoundEffects").GetComponent<AudioSource>();
+        soundPlayer = AudioSources.SoundEffects;
         timerText = GameObject.Find("Time").GetComponent<TextMeshProUGUI>();
         UpdateTimer(timeLeft);
     }
@@ -37,7 +37,7 @@ public class Timer : MonoBehaviour
             }
             else {
                 timerOn = false;
-                timerText.color = new Color(255, 255, 255, 255);
+                timerText.color = Color.white;
                 if (hasEndSound) {
                     soundPlayer.PlayOneShot(endSound);
                 }
@@ -62,7 +62,7 @@ public class Timer : MonoBehaviour
         {
             timerText.text = seconds.ToString();
         }
-        if (seconds == 5) {
+        if (seconds == criticalTime) {
             timerText.color = new Color(1f, 0.39f, 0f, 1f);
         }
     }
