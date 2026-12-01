@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class RoundResults : MonoBehaviour
 {
@@ -26,6 +27,13 @@ public class RoundResults : MonoBehaviour
 
     public void ContinueGame(){
         Competition.RegisterScore(Score.score);
+        if (Competition.IsGameOver())
+        {
+            SceneManager.LoadScene(Const.SCENE_FINALRESULTS);
+            return;
+        }
+        MusicPlayer.StopMusic();
+        SceneManager.LoadScene(Const.SCENE_PRESENT);
     }
 
     private string FillInAnswers(){
