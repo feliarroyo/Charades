@@ -10,7 +10,7 @@ public class LocalizationControl : MonoBehaviour
     {
         yield return LocalizationSettings.InitializationOperation;
 
-        int id = PlayerPrefs.GetInt("LocaleKey", 0);
+        int id = Settings.LocaleIndex;
         SetLocaleImmediate(id);
         CategoryDatabase.LoadAll();
     }
@@ -40,7 +40,7 @@ public class LocalizationControl : MonoBehaviour
             return;
 
         LocalizationSettings.SelectedLocale = locales[localeID];
-        PlayerPrefs.SetInt("LocaleKey", localeID);
+        Settings.LocaleIndex = localeID;
 
         currentLocale = localeID;
         Debug.Log("Locale set to: " + locales[localeID].Identifier.Code);

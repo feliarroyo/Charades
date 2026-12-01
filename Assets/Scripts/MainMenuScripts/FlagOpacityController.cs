@@ -20,7 +20,7 @@ public class FlagOpacityController : MonoBehaviour
         selectedColor = color;
         color.a = alphaValue;
         unselectedColor = color;
-        ToggleSelect(PlayerPrefs.GetInt("LocaleKey", 0) == locale);
+        ToggleSelect(Settings.LocaleIndex == locale);
     }
 
     private void OnEnable()

@@ -25,7 +25,7 @@ public class FinalResults : MonoBehaviour
     }
 
     private void WriteScreen(){
-        if (PlayerPrefs.GetInt(Const.PREF_TEAM_COUNT, 1) == 1) { // Single-player game
+        if (!Settings.TeamsEnabled) { // Single-player game
             if (Const.EnglishLocaleActive())
                 WriteText("Game Over!", "Score", $"{scores[0]}");
             else
@@ -95,7 +95,7 @@ public class FinalResults : MonoBehaviour
         winnerIndex = -1;
         winnerScore = -1;
         tiedGame = false;
-        for (int i = 0; i < PlayerPrefs.GetInt(Const.PREF_TEAM_COUNT, 1); i++){
+        for (int i = 0; i < Settings.TeamCount; i++){
             int newScore = CountScore(i);
             scores.Add(newScore);
             if (newScore > winnerScore){

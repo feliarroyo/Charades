@@ -33,7 +33,7 @@ public class TeamSelector : MonoBehaviour
         yield return null; // wait 1 frame
 
         localizedLabel.RefreshString();
-        ShowTeamsUI(PlayerPrefs.GetInt(Const.PREF_TEAM_COUNT, 1) != 1);
+        ShowTeamsUI(Settings.TeamsEnabled);
     }
 
     private void OnDisable()
@@ -45,7 +45,7 @@ public class TeamSelector : MonoBehaviour
 
     private void Start()
     {
-        ShowTeamsUI(PlayerPrefs.GetInt(Const.PREF_TEAM_COUNT, 1) != 1);
+        ShowTeamsUI(Settings.TeamsEnabled);
     }
 
     private void UpdateText(string value)
@@ -55,7 +55,7 @@ public class TeamSelector : MonoBehaviour
 
     private void OnLocaleChanged(Locale _)
     {
-        ShowTeamsUI(PlayerPrefs.GetInt(Const.PREF_TEAM_COUNT, 1) != 1);
+        ShowTeamsUI(Settings.TeamsEnabled);
     }
 
     private void UpdateLabel(string label)
@@ -66,10 +66,8 @@ public class TeamSelector : MonoBehaviour
 
     public void ChangeTeams()
     {
-        int current = PlayerPrefs.GetInt(Const.PREF_TEAM_COUNT, 1);
-        PlayerPrefs.SetInt(Const.PREF_TEAM_COUNT, current == 1 ? 2 : 1);
-
-        ShowTeamsUI(PlayerPrefs.GetInt(Const.PREF_TEAM_COUNT, 1) != 1);
+        Settings.TeamCount = Settings.TeamsEnabled ? 1 : 2;
+        ShowTeamsUI(Settings.TeamsEnabled);
     }
 
     private void ShowTeamsUI(bool enabled)
@@ -89,7 +87,7 @@ public class TeamSelector : MonoBehaviour
 
     public void ChangeTextColor()
     {
-        textSpace.color = (PlayerPrefs.GetInt(Const.PREF_TEAM_COUNT, 1) > 1)
+        textSpace.color = (Settings.TeamsEnabled)
             ? Const.TeamsEnabledTextColor
             : Const.TeamsDisabledTextColor;
     }

@@ -44,9 +44,9 @@ public class ControlSelector : MonoBehaviour
     /// <returns>Index corresponding to the current control scheme selected.</returns>
     private int GetCurrentIndex()
     {
-        if (PlayerPrefs.GetInt(Const.PREF_SHOWSCREENBUTTONS, 1) == 1)
+        if (Settings.ShowScreenButtons)
         {
-            if (PlayerPrefs.GetInt(Const.PREF_USEMOTIONCONTROLS, 1) == 1)
+            if (Settings.UseMotionControls)
                 return 0;
             else
                 return 1;
@@ -62,14 +62,14 @@ public class ControlSelector : MonoBehaviour
     public void SetNextIndex(){
         switch (GetCurrentIndex()){ // Set up next control scheme following the order
             case 0:
-                Config.SetMotionControls(false);
+                Settings.UseMotionControls = false;
                 break;
             case 1:
-                Config.SetScreenControls(false);
-                Config.SetMotionControls(true);
+                Settings.ShowScreenButtons = false;
+                Settings.UseMotionControls = true;
                 break;
             default:
-                Config.SetScreenControls(true);
+                Settings.ShowScreenButtons = true;
                 break;
         }
         text_space.text = GetCurrentLabel(); // Label the button properly.
