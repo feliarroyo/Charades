@@ -8,17 +8,19 @@ public class DontDestroy : MonoBehaviour
 {
     public static HashSet<string> instances = new();
     
-    // Start is called before the first frame update
-    void Start()
+    // Awake runs before any Start, so a duplicate is gone before other scripts look for these objects.
+    void Awake()
     {
-        DontDestroyOnLoad(this);
         string instance = gameObject.name;
-        if (!instances.Contains(instance)){
-            instances.Add(instance);
-        }
-        else {
+        if (instances.Contains(instance)){
+            // Destroy only takes effect at the end of the frame; deactivating right away
+            // keeps GameObject.Find and other scripts from using the duplicate meanwhile.
+            gameObject.SetActive(false);
             Destroy(gameObject);
+            return;
         }
+        instances.Add(instance);
+        DontDestroyOnLoad(gameObject);
     }
 
 }
