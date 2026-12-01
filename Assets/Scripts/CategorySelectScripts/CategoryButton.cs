@@ -43,7 +43,6 @@ public class CategoryButton : MonoBehaviour
         {
             buttonComponent.colors = unselectedColor;
         }
-        Debug.Log("At the end, JSON is now: " + jsonCategory.name);
     }
 
     protected virtual void LoadCategoryInfo(){

@@ -17,7 +17,6 @@ public static class Competition
     public static Dictionary<int, List<int>> scores = new();
     public static int currentCategory = 0;
     public static int currentTeam = 0;
-    private const int max_teams = 4;
     public static List<GameObject> multipleCategoryButtons = new();
 
     public static List<Category> lastGameCategories = new();
@@ -198,18 +197,6 @@ public static class Competition
         };
     }
 
-    public static bool AddTeam(int n)
-    {
-        int cur_teams = PlayerPrefs.GetInt(Const.PREF_TEAM_COUNT, 1) + n;
-        if ((cur_teams > max_teams) || (cur_teams < 1))
-            return false;
-        PlayerPrefs.SetInt(Const.PREF_TEAM_COUNT, cur_teams);
-        for (int i = 0; i < n; i++)
-        {
-            teamNames.Add((Const.EnglishLocaleActive() ? Const.DEFAULT_TEAM_PREFIX_EN : Const.DEFAULT_TEAM_PREFIX) + (i + 1));
-        }
-        return true;
-    }
 
     public static string GetNextTeamName()
     {
@@ -237,11 +224,6 @@ public static class Competition
     public static void SetGameType(Const.GameModes id)
     {
         gameType = id;
-    }
-
-    public static int GetCurrentCategoryPosition()
-    {
-        return categories.Count;
     }
 
     /// <returns>Prompt pool according to the current game mode.</returns>

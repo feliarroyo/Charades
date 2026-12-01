@@ -23,12 +23,6 @@ public class FlagOpacityController : MonoBehaviour
         ToggleSelect(PlayerPrefs.GetInt("LocaleKey", 0) == locale);
     }
 
-    // Update is called once per frame
-    void Update()
-    {
-
-    }
-
     public void DebugPrint(string message)
     {
         Debug.Log(message);

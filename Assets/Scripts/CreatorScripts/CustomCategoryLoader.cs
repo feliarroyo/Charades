@@ -2,9 +2,7 @@ using UnityEngine;
 using System.Collections;
 using System.IO;
 using UnityEngine.SceneManagement;
-using UnityEditor;
 using TMPro;
-using UnityEngine.Analytics;
 
 /// <summary>
 /// This class loads custom categories detected in the category selection screen.

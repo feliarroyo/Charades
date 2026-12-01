@@ -8,16 +8,6 @@ public class CustomCategoryButtonLogic : MonoBehaviour
     public SoundEffectPlayer failSound;
     public static CategoryButton catToDelete;
     private static string pathToDelete; // stored on click, since the button is destroyed when the scene changes
-    // Start is called before the first frame update
-    void Start()
-    {
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-
-    }
 
     public void OnClick()
     {

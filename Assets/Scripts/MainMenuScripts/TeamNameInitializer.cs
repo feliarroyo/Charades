@@ -1,7 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
-using Unity.VisualScripting;
 using UnityEngine;
 
 [RequireComponent(typeof(TMP_InputField))]
@@ -17,11 +16,5 @@ public class TeamNameInitializer : MonoBehaviour
         {
             GetComponent<TMP_InputField>().text = teamName;
         }
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
     }
 }

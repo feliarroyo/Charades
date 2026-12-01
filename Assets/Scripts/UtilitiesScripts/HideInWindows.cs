@@ -12,10 +12,4 @@ public class HideInWindows : MonoBehaviour
             return;
         #endif
     }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
 }

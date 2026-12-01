@@ -33,10 +33,4 @@ public class DeleteCanvas : MonoBehaviour
             instance.canvas.SetActive(show);
         }
     }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
 }

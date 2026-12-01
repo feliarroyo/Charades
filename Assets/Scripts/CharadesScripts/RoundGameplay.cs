@@ -3,8 +3,6 @@ using System.Collections.Generic;
 using UnityEngine;
 using TMPro;
 using UnityEngine.SceneManagement;
-using UnityEngine.AdaptivePerformance.Google.Android;
-using Unity.VisualScripting;
 using UnityEngine.Localization.Settings;
 
 /// <summary>
