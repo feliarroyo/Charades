@@ -933,7 +933,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 44bc2fc1ad4918841b5c911f25350897, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  parameter: music
+  setting: 0
   slider: {fileID: 1884908920021447532}
   text: {fileID: 0}
 --- !u!1 &8523127249810788907
