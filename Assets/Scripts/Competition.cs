@@ -19,8 +19,6 @@ public static class Competition
     public static int currentTeam = 0;
     public static List<GameObject> multipleCategoryButtons = new();
 
-    public static List<Category> lastGameCategories = new();
-
     /// <summary>
     /// Adds a category to be played in the current game session. 
     /// If the category has been already added, removes it instead.
