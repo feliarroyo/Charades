@@ -1,43 +1,41 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
-using UnityEngine.UIElements;
 
+/// <summary>
+/// Remembers the vertical scroll position of a scroll view between visits to its scene.
+/// </summary>
 public class ScrollViewController : MonoBehaviour
 {
-    //public string ScrollTag;
-
     public ScrollRect scrollRect;
-    // Start is called before the first frame update
-    
+    private float lastPosition;
+    private string prefKey;
+
+    void Awake()
+    {
+        // One key per scene and object, so different scroll views don't overwrite each other's position.
+        prefKey = $"scroll_{SceneManager.GetActiveScene().name}_{gameObject.name}";
+    }
+
     void OnEnable()
     {
-        scrollRect.onValueChanged.AddListener(scrollRectCallBack);
+        scrollRect.onValueChanged.AddListener(OnScroll);
     }
 
-    void scrollRectCallBack(Vector2 value)
-    {
-        PlayerPrefs.SetFloat("value",value.y);
-    }
     void Start()
     {
-        float laygiatri = PlayerPrefs.GetFloat("value");
-        scrollRect.verticalNormalizedPosition = laygiatri;
+        lastPosition = PlayerPrefs.GetFloat(prefKey, 1f); // 1 = top of the list
+        scrollRect.verticalNormalizedPosition = lastPosition;
     }
+
+    private void OnScroll(Vector2 value)
+    {
+        lastPosition = value.y; // only cached here; saved once when leaving, instead of on every scroll event
+    }
+
     void OnDisable()
     {
-        scrollRect.onValueChanged.RemoveListener(scrollRectCallBack);
+        scrollRect.onValueChanged.RemoveListener(OnScroll);
+        PlayerPrefs.SetFloat(prefKey, lastPosition);
     }
-    
-    //void Start()
-    //{
-        //Debug.Log("Current ScrollTag: " + PlayerPrefs.GetFloat(ScrollTag, 0));
-        //gameObject.transform.position = new Vector2(gameObject.transform.position.x, PlayerPrefs.GetFloat(ScrollTag, 656));
-    //}
-    
-    //public void saveOffset(){
-      //  Debug.Log(gameObject.transform.position.y);
-      //  PlayerPrefs.SetFloat(ScrollTag, gameObject.transform.position.y);
-    //}
 }
