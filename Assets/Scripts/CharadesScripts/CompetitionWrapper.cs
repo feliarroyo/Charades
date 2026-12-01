@@ -26,13 +26,6 @@ public class CompetitionWrapper : MonoBehaviour
         Competition.StartCompetition();
     }
 
-    /// <summary>
-    /// Stores current categories selected to remember the selection for next time the menu is entered.
-    /// </summary>
-    public void StoreCategories(){
-        Competition.lastGameCategories = Competition.categories;
-    }
-
     public void LoadNextScene(string sceneName){
         // loads scene
         SceneManager.LoadScene(sceneName);
@@ -55,10 +48,6 @@ public class CompetitionWrapper : MonoBehaviour
         if (Competition.HasCategories()){
             Config.GameplayConfig();
         }
-    }
-
-    public void SetGameType(Const.GameModes gameType){
-        Competition.SetGameType(gameType);
     }
 
     public void SetGameType(int gameType){
