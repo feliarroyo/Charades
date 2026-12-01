@@ -37,10 +37,6 @@ public class RoundResults : MonoBehaviour
                 answers +="<color=\"white\">";
             else
                 answers +="<color=\"grey\">";
-            // Truncate longer prompts
-            // if (a.Item1.Length > 40)
-            //     answers += a.Item1.Truncate(40) + "\n";
-            // else
             answers += a.Item1 + "\n";
         }
         return answers;
