@@ -4,15 +4,13 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 
 /// <summary>
-/// This class handles basic link color behavior, supports also underline
-/// Does not support strike-through, but can be easily implemented in the same way as the underline
+/// Makes the &lt;link&gt; tags of a TextMeshPro text clickable, opening the link ID as a URL.
 /// </summary>
 [DisallowMultipleComponent()]
 [RequireComponent(typeof(TextMeshProUGUI))]
 public class TMProUGUIHyperlinks : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 {
     private TextMeshProUGUI textMeshPro;
-    private int hoveredLinkIndex = -1;
     private int pressedLinkIndex = -1;
     private Camera mainCamera;
 
@@ -27,13 +25,7 @@ public class TMProUGUIHyperlinks : MonoBehaviour, IPointerDownHandler, IPointerU
 
     public void OnPointerDown(PointerEventData eventData)
     {
-        int linkIndex = GetLinkIndex();
-        if (linkIndex != -1) // Was pointer intersecting a link?
-        {
-            pressedLinkIndex = linkIndex;
-            hoveredLinkIndex = pressedLinkIndex; // Changes flow in LateUpdate
-        }
-        else pressedLinkIndex = -1;
+        pressedLinkIndex = GetLinkIndex(); // -1 if the pointer is not on a link
     }
 
     public void OnPointerUp(PointerEventData eventData)
@@ -45,22 +37,6 @@ public class TMProUGUIHyperlinks : MonoBehaviour, IPointerDownHandler, IPointerU
             Application.OpenURL(linkInfo.GetLinkID());
         }
         pressedLinkIndex = -1;
-    }
-
-    private void LateUpdate()
-    {
-        int linkIndex = GetLinkIndex();
-        if (linkIndex != -1) // Was pointer intersecting a link?
-        {
-            if (linkIndex != hoveredLinkIndex) // We started hovering above link (hover can be set from OnPointerDown!)
-            {
-                hoveredLinkIndex = linkIndex;
-            }
-        }
-        else if (hoveredLinkIndex != -1) // If we hovered above other link before
-        {
-            hoveredLinkIndex = -1;
-        }
     }
 
     private int GetLinkIndex()
