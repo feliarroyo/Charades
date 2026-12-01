@@ -12542,7 +12542,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 4032244362066357084, guid: 694a27315b91a9d4abd4be1e190ff278, type: 3}
         m_TargetAssemblyTypeName: CompetitionWrapper, Assembly-CSharp
-        m_MethodName: StartCompetition
+        m_MethodName: StartSelectedCategories
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
