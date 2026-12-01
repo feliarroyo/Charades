@@ -40,7 +40,7 @@ public class FinalResults : MonoBehaviour
         }
         // Change button text on QP
         changeCatText.text = Const.EnglishLocaleActive() ? changeCategoryName_EN : changeCategoryName;
-        if (Competition.gameType == 0)
+        if (Competition.gameType == Const.GameModes.QuickPlay)
         {
             changeCatText.text = Const.EnglishLocaleActive() ? changeCategoryName_EN_singular : changeCategoryName.TrimEnd('s');
         }
