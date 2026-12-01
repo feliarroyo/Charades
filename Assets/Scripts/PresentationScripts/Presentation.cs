@@ -18,7 +18,7 @@ public class Presentation : MonoBehaviour
     {
         if (Const.EnglishLocaleActive())
         {
-            if (PlayerPrefs.GetInt(Const.PREF_TEAM_COUNT, 1)==1)
+            if (!Settings.TeamsEnabled)
                 team_text.text = Const.NOTEAM_EN + "!";
             else
                 team_text.text = "It's " + Competition.GetNextTeamName() + "'s turn!";
@@ -33,7 +33,7 @@ public class Presentation : MonoBehaviour
         current_category = Competition.GetCategory();
         title_text.text = current_category.title;
         desc_text.text = current_category.description;
-        categoryImage.sprite = Resources.Load<Sprite>(current_category.iconName);
+        categoryImage.sprite = Icons.Load(current_category.iconName);
     }
 
 }
