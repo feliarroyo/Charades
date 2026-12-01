@@ -38,8 +38,6 @@ public static class Const
     public const string TIME_OVER_EN = "Time's up!";
     public const string NOTEAM = "que adivines";
     public const string NOTEAM_EN = "Prepare yourself";
-    public const string DEFAULT_TEAM_PREFIX = "Equipo ";
-    public const string DEFAULT_TEAM_PREFIX_EN = "Team ";
     public const string DEFAULT_TEAM1 = "Equipo 1";
     public const string DEFAULT_TEAM2 = "Equipo 2";
     public const string DEFAULT_TEAM1_EN = "Team 1";
