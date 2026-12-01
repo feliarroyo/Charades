@@ -15,7 +15,7 @@ public class CustomCategoryButtonLogic : MonoBehaviour
         {
             case CustomCategoryLoader.Status.Delete:
                 catToDelete = GetComponent<CategoryButton>();
-                pathToDelete = GetCategoryFilePath(catToDelete);
+                pathToDelete = catToDelete.customFilePath;
                 GetComponent<SceneLoader>().LoadScene("DeleteCustom");
                 break;
             case CustomCategoryLoader.Status.Export:
@@ -33,12 +33,11 @@ public class CustomCategoryButtonLogic : MonoBehaviour
 
     public void ExportFiles()
     {
-        string filePath = GetCategoryFilePath(GetComponent<CategoryButton>());
+        string filePath = GetComponent<CategoryButton>().customFilePath;
     #if UNITY_STANDALONE_WIN || UNITY_EDITOR
         ShowCustomFolder(filePath);
     #endif
     #if UNITY_ANDROID
-            //NativeFilePicker.Permission permission = NativeFilePicker.ExportFile( filePath, ( success ) => Debug.Log( "File exported: " + success ) );
             CustomCategoryFiles.Share(filePath);
     #endif
     }
@@ -47,23 +46,11 @@ public class CustomCategoryButtonLogic : MonoBehaviour
     public void DeleteFile()
     {
         failSound.PlayClip();
-        string filePath = pathToDelete ?? GetCategoryFilePath(catToDelete);
         catToDelete.jsonCategoryName = null;
         catToDelete.RemoveCategory();
-        File.Delete(filePath);
+        File.Delete(pathToDelete);
         pathToDelete = null;
         GetComponent<SceneLoader>().LoadScene(Const.SCENE_CUSTOMSELECT);
-    }
-
-    /// <summary>
-    /// Returns the path of the file the category button was loaded from. Imported files can have
-    /// a name that does not match the category title, so the title is only used as a fallback.
-    /// </summary>
-    private static string GetCategoryFilePath(CategoryButton button)
-    {
-        if (!string.IsNullOrEmpty(button.customFilePath))
-            return button.customFilePath;
-        return Path.Combine(Const.customDirectory, button.GetFileName() + ".json");
     }
 
     public void ShowCustomFolder(string filePath)
