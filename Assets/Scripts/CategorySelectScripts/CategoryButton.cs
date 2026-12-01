@@ -54,20 +54,15 @@ public class CategoryButton : MonoBehaviour
     }
     
     public void SetCategory() {
+        if (Competition.gameType == Const.GameModes.QuickPlay){
+            Competition.StartCompetition(new[] { category });
+            SceneManager.LoadScene(Const.SCENE_PRESENT);
+            return;
+        }
         if (!singleSelect){
-            Competition.AddCategory(category);
+            Competition.ToggleCategory(category);
             if (Competition.gameType == Const.GameModes.Competition)
                 RefreshCompetitionMarks();
-        }
-        switch (Competition.gameType){
-            case Const.GameModes.QuickPlay:
-                Competition.StartCompetition();
-                SceneManager.LoadScene(Const.SCENE_PRESENT);
-                return;
-            case Const.GameModes.Competition:
-                break;
-            default:
-                break;
         }
         ChangeButtonColors();
     }
