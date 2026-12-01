@@ -57,26 +57,9 @@ public class CategoryButton : MonoBehaviour
     
     public void SetCategory() {
         if (!singleSelect){
-            bool isBeingAdded = Competition.AddCategory(category);
-            if (Competition.gameType == Const.GameModes.Competition){
-                mark.SetActive(isBeingAdded);
-                if (isBeingAdded){
-                    position = Competition.GetCurrentCategoryPosition();
-                    markText.text = position.ToString();
-                    Debug.Log(category.title + " tiene posición " + position);
-                    CategorySelect.selectedCatButtons.Add(this);
-                    Debug.Log("Hay seleccionadas #cat:" + CategorySelect.selectedCatButtons.Count);
-                }
-                else {
-                    CategorySelect.selectedCatButtons.Remove(this);
-                    for (int i = position-1; i < CategorySelect.selectedCatButtons.Count; i++){
-                        Debug.Log("I iteration:" + i + " Position " + position);
-                        CategoryButton cb = CategorySelect.selectedCatButtons[i];
-                        cb.position--;
-                        cb.markText.text = cb.position.ToString();
-                    }
-                }
-            }
+            Competition.AddCategory(category);
+            if (Competition.gameType == Const.GameModes.Competition)
+                RefreshCompetitionMarks();
         }
         switch (Competition.gameType){
             case Const.GameModes.QuickPlay:
@@ -119,11 +102,39 @@ public class CategoryButton : MonoBehaviour
     public void SetCategory_selected(){
         buttonComponent.colors = selectedColor;
         if (Competition.gameType == Const.GameModes.Competition) {
+            // The position is read straight from the selection order, so it stays correct even if
+            // the selection was made in another mode (e.g. Mash-Up) or the button list is stale.
             mark.SetActive(true);
-            position = Competition.GetCategoryPosition(category)+1;
-            Debug.Log(category.title + " Position:" + position);
-            CategorySelect.selectedCatButtons[position-1]=this;
-            markText.text = (Competition.GetCategoryPosition(category) + 1).ToString();
+            position = Competition.GetCategoryPosition(category) + 1;
+            markText.text = position.ToString();
+            if (!CategorySelect.selectedCatButtons.Contains(this))
+                CategorySelect.selectedCatButtons.Add(this);
+        }
+    }
+
+    /// <summary>
+    /// Recalculates the order mark of every category button in the scene from the current selection,
+    /// and rebuilds the list of selected buttons in that same order.
+    /// </summary>
+    private static void RefreshCompetitionMarks(){
+        CategorySelect.selectedCatButtons.Clear();
+        CategoryButton[] buttons = FindObjectsOfType<CategoryButton>(true);
+        CategoryButton[] ordered = new CategoryButton[Competition.categories.Count];
+        foreach (CategoryButton cb in buttons){
+            if (cb.category == null || cb.mark == null) // button still loading its data, or has no mark
+                continue;
+            int index = Competition.GetCategoryPosition(cb.category);
+            bool isSelected = index >= 0;
+            cb.mark.SetActive(isSelected);
+            if (!isSelected)
+                continue;
+            cb.position = index + 1;
+            cb.markText.text = cb.position.ToString();
+            ordered[index] = cb;
+        }
+        foreach (CategoryButton cb in ordered){
+            if (cb != null)
+                CategorySelect.selectedCatButtons.Add(cb);
         }
     }
 
