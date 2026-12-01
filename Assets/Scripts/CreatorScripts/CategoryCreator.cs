@@ -5,6 +5,7 @@ using TMPro;
 using System.IO;
 using Unity.VisualScripting;
 using System;
+using System.Linq;
 using UnityEngine.UI;
 
 /// <summary>
@@ -109,13 +110,27 @@ public class CategoryCreator : MonoBehaviour
                 PromptCounter_List.text = "0";
                 break;
             case false:
-                categoryTitle = SetText(originalCategory.title, titleText);
-                description = SetText(originalCategory.description, descriptionText);
-                AddToQuestionList(originalCategory.questions);
+                // Files saved by older versions can contain TMP's invisible character, so values are cleaned on load.
+                categoryTitle = SetText(CustomCategoryFiles.Normalize(originalCategory.title), titleText);
+                description = SetText(CustomCategoryFiles.Normalize(originalCategory.description), descriptionText);
+                AddToQuestionList(originalCategory.questions
+                    .Select(CustomCategoryFiles.Normalize)
+                    .Where(q => q.Length > 0)
+                    .Distinct()
+                    .ToList());
                 // TBA: put option in opened file as selected option
                 wereChangesMade = false;
                 break;
         }
+    }
+
+    /// <summary>
+    /// Reads what the player typed in the input field that contains the given text component.
+    /// The text component itself is not used, since TMP appends an invisible character (U+200B) to it.
+    /// </summary>
+    private static string ReadInput(TextMeshProUGUI textGO){
+        TMP_InputField input = textGO.GetComponentInParent<TMP_InputField>();
+        return CustomCategoryFiles.Normalize(input != null ? input.text : textGO.text);
     }
 
     private string SetText(string textSource, TextMeshProUGUI textGO){
@@ -137,8 +152,8 @@ public class CategoryCreator : MonoBehaviour
 
     public void AddQuestion()
     {
-        string newQuestion = PromptText.text;
-        if (newQuestion.Length > 1)
+        string newQuestion = CustomCategoryFiles.Normalize(promptInputField.text);
+        if (newQuestion.Length > 0)
         {
             wereChangesMade = true;
             AddToQuestionList(newQuestion);
@@ -196,7 +211,7 @@ public class CategoryCreator : MonoBehaviour
     /// </summary>
     public void SetName()
     {
-        categoryTitle = titleText.text;
+        categoryTitle = ReadInput(titleText);
         wereChangesMade = true;
     }
 
@@ -205,7 +220,7 @@ public class CategoryCreator : MonoBehaviour
     /// </summary>
     public void SetDescription()
     {
-        description = descriptionText.text;
+        description = ReadInput(descriptionText);
         wereChangesMade = true;
     }
 
@@ -217,7 +232,7 @@ public class CategoryCreator : MonoBehaviour
     public bool IsCategoryAllowed()
     {
         // check custom category names
-        if (categoryTitle.Length <= 1)
+        if (categoryTitle.Length == 0)
         {
             StartCoroutine(ShowWarningText(Const.EnglishLocaleActive() ? WARNING_EMPTYTITLE_EN : WARNING_EMPTYTITLE));
             return false;
@@ -227,7 +242,7 @@ public class CategoryCreator : MonoBehaviour
             StartCoroutine(ShowWarningText(Const.EnglishLocaleActive() ? WARNING_ZEROPROMPTS_EN : WARNING_ZEROPROMPTS));
             return false;
         }
-        if (description.Length <= 1)
+        if (description.Length == 0)
         {
             StartCoroutine(ShowWarningText(Const.EnglishLocaleActive() ? WARNING_EMPTYDESC_EN : WARNING_EMPTYDESC));
             return false;
@@ -337,7 +352,7 @@ public class CategoryCreator : MonoBehaviour
     public void ExportFiles(){
         string filePath = origFilePath;
         //NativeFilePicker.Permission permission = NativeFilePicker.ExportFile( filePath, ( success ) => Debug.Log( "File exported: " + success ) );
-        new NativeShare().AddFile(filePath).SetSubject( "Charadas - Categoría personalizada").SetText("Puedes agregar la categoría a Charadas en la sección de Crear categorías, pulsando el botón de Importar categoría y seleccionando el archivo.").Share();
+        CustomCategoryFiles.Share(filePath);
     }
 
     /// <summary>
@@ -346,7 +361,7 @@ public class CategoryCreator : MonoBehaviour
     /// <returns>True if there's no need to show a popup about leaving the category creator.</returns>
     private bool NoNeedToAsk()
     {
-        return Config.creatingNewCategory? ((questions.Count == 0) && (description.Length <= 1) && (categoryTitle.Length <= 1))
+        return Config.creatingNewCategory? ((questions.Count == 0) && (description.Length == 0) && (categoryTitle.Length == 0))
             : !wereChangesMade;
     }
 
