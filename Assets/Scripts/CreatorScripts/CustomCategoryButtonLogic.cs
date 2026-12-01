@@ -7,6 +7,7 @@ public class CustomCategoryButtonLogic : MonoBehaviour
 {
     public SoundEffectPlayer failSound;
     public static CategoryButton catToDelete;
+    private static string pathToDelete; // stored on click, since the button is destroyed when the scene changes
     // Start is called before the first frame update
     void Start()
     {
@@ -24,6 +25,7 @@ public class CustomCategoryButtonLogic : MonoBehaviour
         {
             case CustomCategoryLoader.Status.Delete:
                 catToDelete = GetComponent<CategoryButton>();
+                pathToDelete = GetCategoryFilePath(catToDelete);
                 GetComponent<SceneLoader>().LoadScene("DeleteCustom");
                 break;
             case CustomCategoryLoader.Status.Export:
@@ -41,8 +43,7 @@ public class CustomCategoryButtonLogic : MonoBehaviour
 
     public void ExportFiles()
     {
-        string origFileName = GetComponent<CategoryButton>().GetFileName();
-        string filePath = Application.persistentDataPath + "/customCategories/" + origFileName + ".json";
+        string filePath = GetCategoryFilePath(GetComponent<CategoryButton>());
     #if UNITY_STANDALONE_WIN || UNITY_EDITOR
         ShowCustomFolder(filePath);
     #endif
@@ -56,12 +57,23 @@ public class CustomCategoryButtonLogic : MonoBehaviour
     public void DeleteFile()
     {
         failSound.PlayClip();
-        string origFileName = catToDelete.GetFileName();
+        string filePath = pathToDelete ?? GetCategoryFilePath(catToDelete);
         catToDelete.jsonCategoryName = null;
-        string filePath = Application.persistentDataPath + "/customCategories/" + origFileName + ".json";
         catToDelete.RemoveCategory();
         File.Delete(filePath);
+        pathToDelete = null;
         GetComponent<SceneLoader>().LoadScene("CategorySelect");
+    }
+
+    /// <summary>
+    /// Returns the path of the file the category button was loaded from. Imported files can have
+    /// a name that does not match the category title, so the title is only used as a fallback.
+    /// </summary>
+    private static string GetCategoryFilePath(CategoryButton button)
+    {
+        if (!string.IsNullOrEmpty(button.customFilePath))
+            return button.customFilePath;
+        return Path.Combine(Const.customDirectory, button.GetFileName() + ".json");
     }
 
     public void ShowCustomFolder(string filePath)
