@@ -1,46 +1,41 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
+/// <summary>
+/// Keeps the state of a game session: the categories selected in the menu, and the match being played.
+/// When a match starts, the selection is turned into a list of rounds, each one being the categories
+/// its prompts are drawn from. That list is all the game modes differ in:
+/// Quick Play is a single round, Competition is a round per category, and Mash-Up repeats every category in each round.
+/// </summary>
 public static class Competition
 {
     public static Const.GameModes gameType = Const.GameModes.QuickPlay;
 
-    // keeps track of the prompts of each category used in a session
+    /// <summary>
+    /// Raised when categories are selected or unselected.
+    /// </summary>
+    public static event Action SelectionChanged;
+
+    // keeps track of the unused prompts of each category during a session
     // in order to avoid repeating them when playing a category repeatedly
-    public static Dictionary<string, List<string>> sessionCategories = new();
-    public static Category categoryQP = new();
-    public static List<Category> categories = new();
+    private static readonly Dictionary<string, List<string>> unusedPrompts = new();
+    public static List<Category> categories = new(); // categories selected in the menu, in selection order
+    private static List<IReadOnlyList<Category>> rounds = new();
     public static List<string> teamNames = new() { Const.DEFAULT_TEAM1, Const.DEFAULT_TEAM2 };
     public static Dictionary<int, List<int>> scores = new();
-    public static int currentCategory = 0;
-    public static int currentTeam = 0;
-    public static List<GameObject> multipleCategoryButtons = new();
+    private static int currentRound = 0;
+    private static int currentTeam = 0;
 
     /// <summary>
-    /// Adds a category to be played in the current game session. 
-    /// If the category has been already added, removes it instead.
+    /// Selects a category if not selected yet; otherwise, unselects it.
     /// </summary>
-    /// <param name="cat">Category to be added/removed.</param>
-    /// <returns>True if the category has been added, and False if it's been removed.</returns>
-    public static bool AddCategory(Category cat)
+    public static void ToggleCategory(Category cat)
     {
-        switch (gameType)
-        {
-            case Const.GameModes.QuickPlay:
-                categoryQP = cat;
-                return true;
-            default:
-                bool res = !categories.Contains(cat);
-                if (!categories.Contains(cat))
-                    categories.Add(cat);
-                else
-                    categories.Remove(cat);
-                ShowMultipleCategoryButtons(categories.Count > 0);
-                return res;
-        }
+        if (!categories.Remove(cat))
+            categories.Add(cat);
+        SelectionChanged?.Invoke();
     }
 
     /// <summary>
@@ -49,152 +44,112 @@ public static class Competition
     public static void ClearCategories()
     {
         categories.Clear();
+        SelectionChanged?.Invoke();
     }
 
     /// <summary>
-    /// Used to show/hide elements that should only be active when there are multiple categories
-    /// selected at once. (f.e. Clean Categories and Play Buttons)
+    /// Removes category from selection, if currently selected.
     /// </summary>
-    /// <param name="show">Whether to show or hide these UI elements.</param>
-    public static void ShowMultipleCategoryButtons(bool show)
+    public static void RemoveCategory(Category cat)
     {
-        foreach (GameObject go in multipleCategoryButtons)
-        {
-            go.SetActive(show);
-        }
+        if (categories.Remove(cat))
+            SelectionChanged?.Invoke();
     }
 
-    /// <summary>
-    /// Checks if a category is in use or not.
-    /// </summary>
-    /// <param name="cat">Category checked if selected.</param>
     /// <returns>Whether the category parameter is currently selected/in use or not.</returns>
     public static bool ContainsCategory(Category cat)
     {
         return categories.Contains(cat);
     }
 
-    /// <param name="cat">Category which position is checked.</param>
-    /// <returns>The position within the category array in which the category is placed.</returns>
+    /// <returns>The position within the selection in which the category is placed, or -1 if not selected.</returns>
     public static int GetCategoryPosition(Category cat)
     {
-        return categories.FindIndex(a => a.Equals(cat));
+        return categories.IndexOf(cat);
+    }
+
+    public static bool HasCategories()
+    {
+        return gameType == Const.GameModes.QuickPlay || categories.Count != 0;
     }
 
     /// <summary>
-    /// Removes category from selection, if currently selected.
+    /// Starts a match with the given categories, according to the current game mode.
     /// </summary>
-    /// <param name="cat">Category to remove from selection.</param>
-    public static void RemoveCategory(Category cat)
+    public static void StartCompetition(IEnumerable<Category> chosen)
     {
-        if (ContainsCategory(cat))
-        {
-            categories.Remove(cat);
-        }
-    }
-
-    /// <returns>Category that will be played in the current round.</returns>
-    public static Category GetCategory()
-    {
-        switch (gameType)
-        {
-            case Const.GameModes.QuickPlay:
-                return categoryQP;
-            case Const.GameModes.Competition:
-                return categories[currentCategory];
-            case Const.GameModes.MashUp:
-            default:
-                if (categories.Count == 1) // one category = standard presentation
-                    return categories[0];
-                return new Category()
-                {
-                    title = Const.MASHUP_NAME,
-                    description = Const.EnglishLocaleActive()? Const.MASHUP_DESC_EN : Const.MASHUP_DESC,
-                    iconName = Const.MASHUP_ICON,
-                    questions = new()
-                };
-        }
-        ;
-    }
-
-    /// <param name="c">Category from which retrieve session records.</param>
-    /// <returns>A prompt list from the session records of the category parameter, to avoid repeated prompts.</returns>
-    public static List<string> GetPrompts(Category c)
-    {
-        if (!sessionCategories.ContainsKey(c.title))
-            sessionCategories[c.title] = new(c.questions);
-        return sessionCategories[c.title];
-
+        List<Category> chosenList = chosen.ToList();
+        rounds = gameType == Const.GameModes.MashUp
+            ? Enumerable.Repeat<IReadOnlyList<Category>>(chosenList, PlayerPrefs.GetInt(Const.MASHUP_ROUND_COUNT, 1)).ToList()
+            : chosenList.Select(c => (IReadOnlyList<Category>)new[] { c }).ToList();
+        RestartCompetition();
     }
 
     /// <summary>
-    /// Sets up competition values to begin a session.
+    /// Plays the current match again from the start.
     /// </summary>
-    public static void StartCompetition()
+    public static void RestartCompetition()
     {
-        currentCategory = 0;
+        currentRound = 0;
         currentTeam = 0;
-
         for (int i = 0; i < PlayerPrefs.GetInt(Const.PREF_TEAM_COUNT, 1); i++)
         {
             scores[i] = new List<int>();
         }
     }
 
-    /// <summary>
-    /// Register the score passed as parameter for the current team playing, and moves to the next round.
-    /// </summary>
-    /// <param name="score"></param>
-    public static void RegisterScore(int score)
+    /// <returns>Category presented in the current round. Rounds drawing from several categories show the Mash-Up category.</returns>
+    public static Category GetCategory()
     {
-        scores[currentTeam].Add(score);
-        SetNextGame();
-    }
-
-    public static bool HasCategories()
-    {
-        return gameType switch
+        IReadOnlyList<Category> round = rounds[currentRound];
+        if (round.Count == 1)
+            return round[0];
+        return new Category()
         {
-            Const.GameModes.QuickPlay => true,
-            _ => categories.Count != 0,
+            title = Const.MASHUP_NAME,
+            description = Const.EnglishLocaleActive() ? Const.MASHUP_DESC_EN : Const.MASHUP_DESC,
+            iconName = Const.MASHUP_ICON,
+            questions = new()
         };
     }
 
-    /// <summary>
-    /// Sets up the next round, with the next team and/or category to be played.
-    /// </summary>
-    public static void SetNextGame()
+    /// <returns>Prompt pool for the current round.</returns>
+    public static PromptPool GetPromptPool()
     {
+        return new PromptPool(rounds[currentRound]);
+    }
+
+    /// <returns>The live list of prompts of the category not used yet in the session.</returns>
+    public static List<string> GetUnusedPrompts(Category c)
+    {
+        if (!unusedPrompts.TryGetValue(c.title, out List<string> prompts))
+        {
+            prompts = new(c.questions);
+            unusedPrompts[c.title] = prompts;
+        }
+        return prompts;
+    }
+
+    /// <summary>
+    /// Registers the score passed as parameter for the current team playing, and moves on to the next turn.
+    /// </summary>
+    public static void RegisterScore(int score)
+    {
+        scores[currentTeam].Add(score);
         if (currentTeam < PlayerPrefs.GetInt(Const.PREF_TEAM_COUNT, 1) - 1)
             currentTeam++;
         else
         {
             currentTeam = 0;
-            currentCategory++;
-            if (IsGameOver())
-            {
-                SceneManager.LoadScene(Const.SCENE_FINALRESULTS);
-                return;
-            }
+            currentRound++;
         }
-        MusicPlayer.StopMusic();
-        SceneManager.LoadScene(Const.SCENE_PRESENT);
     }
 
-    /// <summary>
-    /// Used to determine if there are any more rounds left to play.
-    /// </summary>
     /// <returns>True if the game is over, and False if there are rounds left to play.</returns>
     public static bool IsGameOver()
     {
-        return gameType switch
-        {
-            Const.GameModes.Competition => currentCategory == categories.Count,
-            Const.GameModes.MashUp => currentCategory == PlayerPrefs.GetInt(Const.MASHUP_ROUND_COUNT, 1),
-            _ => true,
-        };
+        return currentRound == rounds.Count;
     }
-
 
     public static string GetNextTeamName()
     {
@@ -222,15 +177,5 @@ public static class Competition
     public static void SetGameType(Const.GameModes id)
     {
         gameType = id;
-    }
-
-    /// <returns>Prompt pool according to the current game mode.</returns>
-    internal static IPromptPool GetPromptPool()
-    {
-        return gameType switch
-        {
-            Const.GameModes.MashUp => new MashUpPool(),
-            _ => new DefaultPool(),
-        };
     }
 }
