@@ -55,7 +55,7 @@ public static class Const
     public const string SCENE_FINALRESULTS = "FinalResults";
     public static string customDirectory = Application.persistentDataPath + "/customCategories";
     public static Color DefaultBGColor = new(0.1921569f, 0.3019608f, 0.4745098f, 1f);
-    public static Color CorrectTextColor = new(255, 187, 0, 255);
+    public static Color CorrectTextColor = new(1f, 0.7333333f, 0f, 1f);
     public static Color TeamsEnabledTextColor = new(0.67f, 0.286f, 0.023f, 1f);
     public static Color TeamsDisabledTextColor = new(0.4f, 0.4f, 0.4f, 1f);
 
