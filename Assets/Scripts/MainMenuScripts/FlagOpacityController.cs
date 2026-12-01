@@ -23,11 +23,6 @@ public class FlagOpacityController : MonoBehaviour
         ToggleSelect(PlayerPrefs.GetInt("LocaleKey", 0) == locale);
     }
 
-    public void DebugPrint(string message)
-    {
-        Debug.Log(message);
-    }
-
     private void OnEnable()
     {
         LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
