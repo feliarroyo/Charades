@@ -12,7 +12,7 @@ public class RoundGameplay : MonoBehaviour
 {
 
     public static Camera cam; // Camera's background color is changed depending on game status
-    public static IPromptPool prompts;
+    private PromptPool prompts;
     public static bool isPromptOnScreen = true; // used to prevent multiple scoring/skipping at once
     public TextMeshProUGUI mainText; // contains text used for prompts and game changes
     public TextMeshProUGUI hitsText; // contains text showing points obtained
@@ -38,7 +38,6 @@ public class RoundGameplay : MonoBehaviour
         timer = GameObject.Find("Time").GetComponent<Timer>();
         timer.SetTime(PlayerPrefs.GetInt(Const.PREF_ROUNDDURATION, 60));
         prompts = Competition.GetPromptPool();
-        prompts.InitializePrompts();
         InitializeLocalizeStrings();
         GetNewPrompt();
     }
@@ -165,8 +164,8 @@ public class RoundGameplay : MonoBehaviour
     /// <param name="wasAnswered">Indicates if the answer is registered as answered or skipped.</param>
     private void RemovePromptFromPool(bool wasAnswered)
     {
-        Score.answers.Add((mainText.text, wasAnswered));
-        prompts.RemovePrompt(mainText.text);
+        Score.answers.Add((prompts.Current, wasAnswered));
+        prompts.ConsumeCurrent();
     }
 
     /// <summary>
@@ -174,11 +173,10 @@ public class RoundGameplay : MonoBehaviour
     /// </summary>
     private void GetNewPrompt()
     {
-        prompts.RestartPoolIfEmpty();
         if (!isRoundOver)
         {
             isPromptOnScreen = true;
-            SetScreen(Const.DefaultBGColor, prompts.GetNewPrompt());
+            SetScreen(Const.DefaultBGColor, prompts.Next());
         }
     }
 
@@ -206,7 +204,6 @@ public class RoundGameplay : MonoBehaviour
             RemovePromptFromPool(false);
         }
         SetScreen(Color.magenta, timeOverString, sounds[2]);
-        prompts.RecordUsedPrompts();
         yield return new WaitForSeconds(3f);
         SceneManager.LoadScene(Const.SCENE_ROUNDRESULTS);
     }
