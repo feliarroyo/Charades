@@ -10,8 +10,7 @@ public static class Const
     {
         QuickPlay,
         Competition,
-        MashUp,
-        Default
+        MashUp
     };
     // PlayerPrefs
     public const string PREF_SHOWSCREENBUTTONS = "showScreenButtons";
