@@ -42,7 +42,6 @@ public class CategoryCreator : MonoBehaviour
     public static Category originalCategory;
     public static string origFilePath;
     public bool wereChangesMade = false;
-    public static bool changeCanvas = false;
 
     // Warnings
     private const string
@@ -70,12 +69,6 @@ public class CategoryCreator : MonoBehaviour
         IconInstantiate();
     }
 
-    void Update(){
-        if (changeCanvas)
-            ShowIconCanvas(false);
-        changeCanvas = false;
-    }
-
     /// <summary>
     /// Sets icon selected, and adds an icon button in the icon select sub-screen for every icon available.
     /// </summary>
@@ -97,7 +90,6 @@ public class CategoryCreator : MonoBehaviour
     {
         iconImage = GameObject.Find("iconImage").GetComponent<Image>();
         questions = new();
-        UnityEngine.Object[] iconArray = Resources.LoadAll("", typeof(Sprite));
         warningsRunning = 0;
         DeleteablePromptController.canDelete = false;
         switch (Config.creatingNewCategory)
@@ -350,7 +342,6 @@ public class CategoryCreator : MonoBehaviour
 
     public void ExportFiles(){
         string filePath = origFilePath;
-        //NativeFilePicker.Permission permission = NativeFilePicker.ExportFile( filePath, ( success ) => Debug.Log( "File exported: " + success ) );
         CustomCategoryFiles.Share(filePath);
     }
 
