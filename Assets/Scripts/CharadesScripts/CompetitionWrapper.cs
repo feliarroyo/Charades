@@ -9,21 +9,26 @@ using UnityEngine.UI;
 public class CompetitionWrapper : MonoBehaviour
 // wrapper used to allow OnClick method calls to Competition
 {
-    public void AddCategory(Category cat){
-        Competition.AddCategory(cat);
-    }
-
     public void ClearCategories(){
         Competition.ClearCategories();
-        Competition.ShowMultipleCategoryButtons(false);
         foreach (CategoryButton cg in FindObjectsOfType<CategoryButton>())
         {
             cg.SetCategory_unselected();
         }
     }
 
-    public void StartCompetition(){
-        Competition.StartCompetition();
+    /// <summary>
+    /// Starts a match with the categories selected in the menu.
+    /// </summary>
+    public void StartSelectedCategories(){
+        Competition.StartCompetition(Competition.categories);
+    }
+
+    /// <summary>
+    /// Plays the last match again.
+    /// </summary>
+    public void RestartCompetition(){
+        Competition.RestartCompetition();
     }
 
     public void LoadNextScene(string sceneName){
