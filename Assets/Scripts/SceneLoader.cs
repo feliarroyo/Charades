@@ -13,7 +13,6 @@ public class SceneLoader : MonoBehaviour
             return;
         lastScene = SceneManager.GetActiveScene().name;
         StartCoroutine(LoadSceneAsync(sceneName));
-        //SceneManager.LoadScene(sceneName);
     }
     
     void Start(){
