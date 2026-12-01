@@ -30,15 +30,4 @@ public class IconButton : MonoBehaviour
         CategoryCreator.SetImage(iconName, iconImage);
         CategoryCreator.creator.ShowIconCanvas(false);
     }
-
-    /// <summary>
-    /// Used to allow icon comparisons according to the internal icon name.
-    /// </summary>
-    /// <param name="i">Icon to be compared with.</param>
-    /// <returns>True if it is an icon with the same internal name.</returns>
-    public bool Equals(IconButton i) {
-        if (i == null)
-            return false;
-        return i.iconName.Equals(iconName);
-    }
 }
