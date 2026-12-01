@@ -47,7 +47,6 @@ public class CategoryButton : MonoBehaviour
 
     protected virtual void LoadCategoryInfo(){
         category = CategoryDatabase.Get(jsonCategoryName);
-        //category = JSONReader.GetCategory(jsonCategory);
         categoryName.text = category.title;
         Sprite categorySprite = Resources.Load<Sprite>(category.iconName);
         categoryImage.sprite = Resources.Load<Sprite>(categorySprite == null? "default" : category.iconName);
@@ -93,7 +92,6 @@ public class CategoryButton : MonoBehaviour
     }
 
     public void SetCategory_unselected(){
-        CategorySelect.selectedCatButtons.Remove(this);
         buttonComponent.colors = unselectedColor;
         mark.SetActive(false);
     }
@@ -106,20 +104,14 @@ public class CategoryButton : MonoBehaviour
             mark.SetActive(true);
             position = Competition.GetCategoryPosition(category) + 1;
             markText.text = position.ToString();
-            if (!CategorySelect.selectedCatButtons.Contains(this))
-                CategorySelect.selectedCatButtons.Add(this);
         }
     }
 
     /// <summary>
-    /// Recalculates the order mark of every category button in the scene from the current selection,
-    /// and rebuilds the list of selected buttons in that same order.
+    /// Recalculates the order mark of every category button in the scene from the current selection.
     /// </summary>
     private static void RefreshCompetitionMarks(){
-        CategorySelect.selectedCatButtons.Clear();
-        CategoryButton[] buttons = FindObjectsOfType<CategoryButton>(true);
-        CategoryButton[] ordered = new CategoryButton[Competition.categories.Count];
-        foreach (CategoryButton cb in buttons){
+        foreach (CategoryButton cb in FindObjectsOfType<CategoryButton>(true)){
             if (cb.category == null || cb.mark == null) // button still loading its data, or has no mark
                 continue;
             int index = Competition.GetCategoryPosition(cb.category);
@@ -129,11 +121,6 @@ public class CategoryButton : MonoBehaviour
                 continue;
             cb.position = index + 1;
             cb.markText.text = cb.position.ToString();
-            ordered[index] = cb;
-        }
-        foreach (CategoryButton cb in ordered){
-            if (cb != null)
-                CategorySelect.selectedCatButtons.Add(cb);
         }
     }
 
@@ -151,9 +138,5 @@ public class CategoryButton : MonoBehaviour
         cb.normalColor = color;
         cb.selectedColor = color;
         return cb;
-    }
-
-    public string GetFileName(){
-        return category.title.Replace(' ', '_');
     }
 }
