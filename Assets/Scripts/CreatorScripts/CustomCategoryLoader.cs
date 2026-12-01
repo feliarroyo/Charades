@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections;
 using System.IO;
 using UnityEngine.SceneManagement;
 using UnityEditor;
@@ -40,10 +41,25 @@ public class CustomCategoryLoader : MonoBehaviour
         CategoryCreator.CreateCustomDirectory();
         foreach (string file in Directory.GetFiles(Const.customDirectory, "*.json"))
         {
-            StreamReader reader = new(file);
+            string json;
+            try
+            {
+                json = File.ReadAllText(file);
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogWarning($"Could not read custom category file {file}: {e.Message}");
+                continue;
+            }
+            // Skip anything that isn't a playable category.
+            if (!CustomCategoryFiles.TryParse(json, out Category category))
+            {
+                Debug.LogWarning($"Ignoring invalid custom category file: {file}");
+                continue;
+            }
             GameObject newGameObject = Instantiate(prefab, parent.transform);
             newGameObject.GetComponentInChildren<CategoryButton_Custom>().jsonCategoryName = Path.GetFileNameWithoutExtension(file);
-            newGameObject.GetComponentInChildren<CategoryButton_Custom>().jsonCategory = new TextAsset(reader.ReadToEnd());
+            newGameObject.GetComponentInChildren<CategoryButton_Custom>().jsonCategory = new TextAsset(JsonUtility.ToJson(category));
             newGameObject.GetComponentInChildren<CategoryButton_Custom>().customFilePath = file;
             if (singleSelect)
                 newGameObject.GetComponentInChildren<CategoryButton_Custom>().SetSingleSelect();
@@ -62,17 +78,39 @@ public class CustomCategoryLoader : MonoBehaviour
 #if UNITY_ANDROID
         NativeFilePicker.Permission permission = NativeFilePicker.PickFile((path) =>
             {
-                if (path != null && path.EndsWith(".json"))
+                if (path == null) // picker cancelled
+                    return;
+                string json;
+                try
                 {
-                    string savePath = Application.persistentDataPath + "/customCategories/" + Path.GetFileName(path);
-                    File.Copy(path, savePath, true);
-                    // TO-DO: Check if a file would be overwritten
-                    SceneManager.LoadScene("CategorySelect");
+                    json = File.ReadAllText(path);
                 }
-                else {
-                    Debug.Log("Invalid file type");
+                catch (System.Exception e)
+                {
+                    Debug.LogWarning($"Could not read imported file {path}: {e.Message}");
+                    return;
                 }
-
+                // Validated by content, since shared files are sometimes renamed by the apps they pass through.
+                if (!CustomCategoryFiles.TryParse(json, out Category category))
+                {
+                    return;
+                }
+                string savePath = CustomCategoryFiles.GetPathForTitle(category.title);
+                if (CustomCategoryFiles.IsTitleInUse(category.title, null) || File.Exists(savePath))
+                {
+                    return;
+                }
+                try
+                {
+                    CategoryCreator.CreateCustomDirectory();
+                    CustomCategoryFiles.Save(JsonUtility.ToJson(category), savePath, null);
+                }
+                catch (System.Exception e)
+                {
+                    Debug.LogException(e);
+                    return;
+                }
+                SceneManager.LoadScene("CategorySelect");
             });
 #endif
     }
