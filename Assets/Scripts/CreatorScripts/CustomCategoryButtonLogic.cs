@@ -49,7 +49,7 @@ public class CustomCategoryButtonLogic : MonoBehaviour
     #endif
     #if UNITY_ANDROID
             //NativeFilePicker.Permission permission = NativeFilePicker.ExportFile( filePath, ( success ) => Debug.Log( "File exported: " + success ) );
-            new NativeShare().AddFile(filePath).SetSubject("Charadas - Categoría personalizada").SetText("Puedes agregar la categoría a Charadas en la sección de Crear categorías, pulsando el botón de Importar categoría y seleccionando el archivo.").Share();
+            CustomCategoryFiles.Share(filePath);
     #endif
     }
 

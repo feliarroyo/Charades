@@ -26,13 +26,31 @@ public class CustomCategoryLoader : MonoBehaviour
     public TextMeshProUGUI deleteButtonLabel;
     public TextMeshProUGUI titleLabel;
 
+    // Labels that change with the screen mode
+    private const string
+        LABEL_OPENFOLDER = "Ver directorio",
+        LABEL_OPENFOLDER_EN = "Open Folder",
+        LABEL_SHARE = "Compartir categoría",
+        LABEL_SHARE_EN = "Share Category",
+        LABEL_DELETE = "Borrar categoría",
+        LABEL_DELETE_EN = "Delete Category",
+        LABEL_EDIT = "Editar categorías",
+        LABEL_EDIT_EN = "Edit Categories",
+        LABEL_CREATOR = "Creador de categorías",
+        LABEL_CREATOR_EN = "Category Creator",
+        LABEL_SELECTSHARE = "Selecciona la categoría que quieras compartir",
+        LABEL_SELECTSHARE_EN = "Select the category you want to share",
+        LABEL_SELECTDELETE = "Selecciona la categoría que quieras borrar",
+        LABEL_SELECTDELETE_EN = "Select the category you want to delete"
+    ;
+
     // Start is called before the first frame update
     void Start()
     {
         status = Status.Edit;
         CreateCustomCategoryButtons(categoryButtonPrefab, customParent, true);
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR
-        importButtonLabel.text = "Ver directorio";
+        importButtonLabel.text = Localize(LABEL_OPENFOLDER, LABEL_OPENFOLDER_EN);
 #endif
     }
 
@@ -127,15 +145,15 @@ public class CustomCategoryLoader : MonoBehaviour
         {
             case Status.Export:
                 status = Status.Edit;
-                exportButtonLabel.text = "Compartir categoría";
-                titleLabel.text = "Creador de categorías";
+                exportButtonLabel.text = Localize(LABEL_SHARE, LABEL_SHARE_EN);
+                titleLabel.text = Localize(LABEL_CREATOR, LABEL_CREATOR_EN);
                 break;
             default:
                 if (status == Status.Delete)
-                    deleteButtonLabel.text = "Borrar categoría";
+                    deleteButtonLabel.text = Localize(LABEL_DELETE, LABEL_DELETE_EN);
                 status = Status.Export;
-                exportButtonLabel.text = "Editar categorías";
-                titleLabel.text = "Selecciona la categoría que quieras compartir";
+                exportButtonLabel.text = Localize(LABEL_EDIT, LABEL_EDIT_EN);
+                titleLabel.text = Localize(LABEL_SELECTSHARE, LABEL_SELECTSHARE_EN);
                 break;
         }
     }
@@ -146,16 +164,21 @@ public class CustomCategoryLoader : MonoBehaviour
         {
             case Status.Delete:
                 status = Status.Edit;
-                deleteButtonLabel.text = "Borrar categoría";
-                titleLabel.text = "Creador de categorías";
+                deleteButtonLabel.text = Localize(LABEL_DELETE, LABEL_DELETE_EN);
+                titleLabel.text = Localize(LABEL_CREATOR, LABEL_CREATOR_EN);
                 break;
             default:
                 if (status == Status.Export)
-                    exportButtonLabel.text = "Compartir categoría";
+                    exportButtonLabel.text = Localize(LABEL_SHARE, LABEL_SHARE_EN);
                 status = Status.Delete;
-                deleteButtonLabel.text = "Editar categorías";
-                titleLabel.text = "Selecciona la categoría que quieras borrar";
+                deleteButtonLabel.text = Localize(LABEL_EDIT, LABEL_EDIT_EN);
+                titleLabel.text = Localize(LABEL_SELECTDELETE, LABEL_SELECTDELETE_EN);
                 break;
         }
+    }
+
+    private static string Localize(string text, string textEN)
+    {
+        return Const.EnglishLocaleActive() ? textEN : text;
     }
 }
