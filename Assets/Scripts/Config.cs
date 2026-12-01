@@ -97,6 +97,8 @@ public class Config : MonoBehaviour
             case "waitTimer":
                 WriteTimer("WaitTimeLabel");
                 return PlayerPrefs.GetFloat(Const.PREF_WAITDURATION, 1f);
+            case Const.MASHUP_ROUND_COUNT:
+                return PlayerPrefs.GetInt(Const.MASHUP_ROUND_COUNT, 1);
         }
         return -1f;
     }
