@@ -22,6 +22,9 @@ public class Pause : MonoBehaviour
     /// Pauses the game if not paused, and vice versa.
     /// </summary>
     public void PauseGame(){
+        // Once the round is over the game stays paused until the results scene loads
+        if (RoundGameplay.round != null && RoundGameplay.round.isRoundOver)
+            return;
         if (isPaused){
             Time.timeScale = 1;
             PauseUI.SetActive(false);

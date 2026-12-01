@@ -68,7 +68,7 @@ public class RoundGameplay : MonoBehaviour
     {
         if (Pause.isPaused)
             return;
-        else if (timer.TimeIsUp())
+        else if (!isRoundOver && timer.TimeIsUp())
             StartCoroutine(EndGame());
 
         if (!isPromptOnScreen | isRoundOver)
