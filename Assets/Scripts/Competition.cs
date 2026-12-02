@@ -80,7 +80,7 @@ public static class Competition
     {
         List<Category> chosenList = chosen.ToList();
         rounds = gameType == Const.GameModes.MashUp
-            ? Enumerable.Repeat<IReadOnlyList<Category>>(chosenList, PlayerPrefs.GetInt(Const.MASHUP_ROUND_COUNT, 1)).ToList()
+            ? Enumerable.Repeat<IReadOnlyList<Category>>(chosenList, Settings.MashUpRoundCount).ToList()
             : chosenList.Select(c => (IReadOnlyList<Category>)new[] { c }).ToList();
         RestartCompetition();
     }
@@ -92,7 +92,7 @@ public static class Competition
     {
         currentRound = 0;
         currentTeam = 0;
-        for (int i = 0; i < PlayerPrefs.GetInt(Const.PREF_TEAM_COUNT, 1); i++)
+        for (int i = 0; i < Settings.TeamCount; i++)
         {
             scores[i] = new List<int>();
         }
@@ -136,7 +136,7 @@ public static class Competition
     public static void RegisterScore(int score)
     {
         scores[currentTeam].Add(score);
-        if (currentTeam < PlayerPrefs.GetInt(Const.PREF_TEAM_COUNT, 1) - 1)
+        if (currentTeam < Settings.TeamCount - 1)
             currentTeam++;
         else
         {
@@ -153,7 +153,7 @@ public static class Competition
 
     public static string GetNextTeamName()
     {
-        if (PlayerPrefs.GetInt(Const.PREF_TEAM_COUNT, 1) == 1)
+        if (Settings.TeamCount == 1)
             return Const.NOTEAM;
         return teamNames[currentTeam];
     }
@@ -169,7 +169,7 @@ public static class Competition
         }
         else // Custom name provided, save it
         {
-            PlayerPrefs.SetString("Team" + (i + 1), name);
+            Settings.SetTeamName(i, name);
         }
         teamNames[i] = name;
     }
