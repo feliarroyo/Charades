@@ -12,7 +12,7 @@ public class Countdown : MonoBehaviour
     {
         Config.GameplayConfig();
         timer = GameObject.Find("Time").GetComponent<Timer>();
-        if (PlayerPrefs.GetInt(Const.PREF_SHOWSCREENBUTTONS, 1) == 1){
+        if (Settings.ShowScreenButtons){
             button1.SetActive(true);
             button2.SetActive(true);
         }
