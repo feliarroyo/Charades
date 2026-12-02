@@ -1,5 +1,4 @@
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using TMPro;
 using UnityEngine.SceneManagement;
@@ -10,36 +9,50 @@ using UnityEngine.Localization.Settings;
 /// </summary>
 public class RoundGameplay : MonoBehaviour
 {
+    private enum RoundState
+    {
+        Prompt,   // a prompt is on screen, waiting for an answer
+        Feedback, // the result of the last answer is on screen
+        Over      // time is up
+    }
 
-    public static Camera cam; // Camera's background color is changed depending on game status
-    private PromptPool prompts;
-    public static bool isPromptOnScreen = true; // used to prevent multiple scoring/skipping at once
-    public TextMeshProUGUI mainText; // contains text used for prompts and game changes
-    public TextMeshProUGUI hitsText; // contains text showing points obtained
-    public SoundEffectPlayer[] sounds; // 0 = correct, 1 = pass prompt, 2 = finish
-    public Timer timer;
-    public bool isRoundOver = false;
+    // Tilt (device acceleration) values used by motion controls
+    private const float
+        ANSWER_TILT = 0.7f,       // tilting further than this answers (forward) or skips (backward)
+        MAX_ANSWER_TILT = 0.9f,   // tilting further than this is ignored, as the device is likely lying flat
+        MAX_SIDEWAYS_TILT = 0.3f, // tilting sideways further than this is ignored
+        NEUTRAL_TILT = 0.5f;      // after an answer, the device must go back under this before answering again (avoids flickering)
+
+    private const float CORRECT_TEXT_HIGHLIGHT_DURATION = 0.5f, TIME_UP_DURATION = 3f;
+
     public static RoundGameplay round;
-    private string correctString, skipString, timeOverString;
-    // After an answer, the device must go back to an upright position before tilting can answer again.
-    private bool waitingForNeutralTilt = false;
-    private const float NEUTRAL_TILT_THRESHOLD = 0.5f; // lower than the 0.7 answer threshold, to avoid flickering
+    public SoundEffectPlayer correctSound, skipSound, timeUpSound;
 
-    // Start is called before the first frame update
+    private Camera cam; // Camera's background color is changed depending on game status
+    private TextMeshProUGUI mainText; // contains text used for prompts and game changes
+    private TextMeshProUGUI hitsText; // contains text showing points obtained
+    private Timer timer;
+    private PromptPool prompts;
+    private RoundState state;
+    private bool waitingForNeutralTilt = false;
+    private string correctString, skipString, timeOverString;
+
+    public bool IsOver => state == RoundState.Over;
+
     void Start()
     {
         round = this;
         Config.GameplayConfig();
         Pause.isPaused = false;
         Score.ClearScore();
-        cam = FindObjectOfType<Camera>().GetComponent<Camera>();
+        cam = FindObjectOfType<Camera>();
         mainText = GameObject.Find("Prompt").GetComponent<TextMeshProUGUI>();
         hitsText = GameObject.Find("Points").GetComponent<TextMeshProUGUI>();
         timer = GameObject.Find("Time").GetComponent<Timer>();
-        timer.SetTime(PlayerPrefs.GetInt(Const.PREF_ROUNDDURATION, 60));
+        timer.SetTime(Settings.RoundDuration);
         prompts = Competition.GetPromptPool();
         InitializeLocalizeStrings();
-        GetNewPrompt();
+        ShowNewPrompt();
     }
 
     private void InitializeLocalizeStrings()
@@ -59,16 +72,14 @@ public class RoundGameplay : MonoBehaviour
                 break;
         }
     }
-    // Update is called once per frame
+
     void Update()
     {
-        if (Pause.isPaused)
+        if (Pause.isPaused || state == RoundState.Over)
             return;
-        else if (!isRoundOver && timer.TimeIsUp())
-            StartCoroutine(EndGame());
-
-        if (!isPromptOnScreen | isRoundOver)
+        if (timer.TimeIsUp())
         {
+            StartCoroutine(EndRound());
             return;
         }
 
@@ -82,7 +93,7 @@ public class RoundGameplay : MonoBehaviour
 
         // Android controls
 #if UNITY_ANDROID
-        if (PlayerPrefs.GetInt(Const.PREF_USEMOTIONCONTROLS, 1) == 1)
+        if (Settings.UseMotionControls)
             CheckInclination();
 #endif
     }
@@ -92,56 +103,50 @@ public class RoundGameplay : MonoBehaviour
     /// </summary>
     private void CheckInclination()
     {
-        Vector3 tilting = new(Input.acceleration.x, Input.acceleration.y, Input.acceleration.z);
+        Vector3 tilting = Input.acceleration;
         if (waitingForNeutralTilt)
         {
-            if (Mathf.Abs(tilting.z) < NEUTRAL_TILT_THRESHOLD)
+            if (Mathf.Abs(tilting.z) < NEUTRAL_TILT)
                 waitingForNeutralTilt = false;
             return;
         }
-        if ((tilting.x > 0.3f) || (tilting.x < -0.3f) || (tilting.z > 0.9f) || (tilting.z < -0.9f))
+        if (Mathf.Abs(tilting.x) > MAX_SIDEWAYS_TILT || Mathf.Abs(tilting.z) > MAX_ANSWER_TILT)
             return;
-        else if (tilting.z > 0.7f)
+        if (tilting.z > ANSWER_TILT)
             AnswerPrompt(true);
-        else if (tilting.z < -0.7f)
+        else if (tilting.z < -ANSWER_TILT)
             AnswerPrompt(false);
     }
 
     /// <summary>
-    /// Changes the text of the prompt and gives a point if needed.
+    /// Answers the prompt on screen, giving a point if needed. Does nothing if there's no prompt to answer.
     /// </summary>
     /// <param name="givePoint">Determines if a point should be assigned to the score or not.</param>
     public void AnswerPrompt(bool givePoint)
     {
-        isPromptOnScreen = false;
+        if (state != RoundState.Prompt || Pause.isPaused)
+            return;
+        state = RoundState.Feedback;
         waitingForNeutralTilt = true;
         if (givePoint)
-        {
             IncreaseScore();
-        }
-        StartCoroutine(ChangeScreen(givePoint));
+        StartCoroutine(ShowFeedback(givePoint));
     }
 
     /// <summary>
-    /// Removes the current prompt from the prompt pool, and return a new word within the pile.
+    /// Shows the result of the answer, and then a new prompt.
     /// </summary>
-    /// <param name="givePoint">Determines if a point should be assigned to the score or not.</param>
-    private IEnumerator ChangeScreen(bool givePoint = false)
+    private IEnumerator ShowFeedback(bool givePoint)
     {
-        RemovePromptFromPool(givePoint);
+        RecordAnswer(givePoint);
         if (givePoint)
-        {
-            SetScreen(Color.green, correctString, sounds[0]);
-        }
+            SetScreen(Color.green, correctString, correctSound);
         else
-        {
-            SetScreen(Color.red, skipString, sounds[1]);
-        }
-        float answerWait = PlayerPrefs.GetFloat(Const.PREF_WAITDURATION, 1f);
-        yield return new WaitForSeconds(0.5f);
+            SetScreen(Color.red, skipString, skipSound);
+        yield return new WaitForSeconds(CORRECT_TEXT_HIGHLIGHT_DURATION);
         hitsText.color = Color.white;
-        yield return new WaitForSeconds(answerWait - 0.5f);
-        GetNewPrompt();
+        yield return new WaitForSeconds(Settings.AnswerWaitDuration - CORRECT_TEXT_HIGHLIGHT_DURATION);
+        ShowNewPrompt();
     }
 
     /// <summary>
@@ -159,25 +164,21 @@ public class RoundGameplay : MonoBehaviour
     }
 
     /// <summary>
-    /// Registers score to show in results, and removes the current prompt from the prompt pool, to avoid repeating prompts whenever possible.
+    /// Registers the prompt on screen to show in results, and removes it from the prompt pool, to avoid repeating prompts whenever possible.
     /// </summary>
     /// <param name="wasAnswered">Indicates if the answer is registered as answered or skipped.</param>
-    private void RemovePromptFromPool(bool wasAnswered)
+    private void RecordAnswer(bool wasAnswered)
     {
         Score.answers.Add((prompts.Current, wasAnswered));
         prompts.ConsumeCurrent();
     }
 
-    /// <summary>
-    /// Gets a new prompt to show on-screen after answering. 
-    /// </summary>
-    private void GetNewPrompt()
+    private void ShowNewPrompt()
     {
-        if (!isRoundOver)
-        {
-            isPromptOnScreen = true;
-            SetScreen(Const.DefaultBGColor, prompts.Next());
-        }
+        if (state == RoundState.Over)
+            return;
+        state = RoundState.Prompt;
+        SetScreen(Const.DefaultBGColor, prompts.Next());
     }
 
     /// <summary>
@@ -190,21 +191,14 @@ public class RoundGameplay : MonoBehaviour
         hitsText.text = Score.GetScoreText();
     }
 
-    /// <summary>
-    /// Ends the game.
-    /// </summary>
-    /// <returns></returns>
-    public IEnumerator EndGame()
+    private IEnumerator EndRound()
     {
         HideButtons();
-        isRoundOver = true;
-        Pause.isPaused = true;
-        if (isPromptOnScreen)
-        {
-            RemovePromptFromPool(false);
-        }
-        SetScreen(Color.magenta, timeOverString, sounds[2]);
-        yield return new WaitForSeconds(3f);
+        if (state == RoundState.Prompt)
+            RecordAnswer(false);
+        state = RoundState.Over;
+        SetScreen(Color.magenta, timeOverString, timeUpSound);
+        yield return new WaitForSeconds(TIME_UP_DURATION);
         SceneManager.LoadScene(Const.SCENE_ROUNDRESULTS);
     }
 

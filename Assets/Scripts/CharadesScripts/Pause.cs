@@ -23,7 +23,7 @@ public class Pause : MonoBehaviour
     /// </summary>
     public void PauseGame(){
         // Once the round is over the game stays paused until the results scene loads
-        if (RoundGameplay.round != null && RoundGameplay.round.isRoundOver)
+        if (RoundGameplay.round != null && RoundGameplay.round.IsOver)
             return;
         if (isPaused){
             Time.timeScale = 1;

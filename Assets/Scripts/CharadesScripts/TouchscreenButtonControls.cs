@@ -14,7 +14,7 @@ public class TouchscreenButtonControls : MonoBehaviour
     /// </summary>
     void Start()
     {
-        gameObject.SetActive(PlayerPrefs.GetInt(Const.PREF_SHOWSCREENBUTTONS, 1) == 1);
+        gameObject.SetActive(Settings.ShowScreenButtons);
     }
 
     /// <summary>
@@ -22,8 +22,6 @@ public class TouchscreenButtonControls : MonoBehaviour
     /// </summary>
     void OnMouseDown(){
         #if UNITY_ANDROID
-        if (Pause.isPaused || !RoundGameplay.isPromptOnScreen)
-            return;
         RoundGameplay.round.AnswerPrompt(passType);
         #endif
     }
