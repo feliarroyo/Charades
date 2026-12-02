@@ -3,7 +3,6 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 using UnityEngine.Localization.Settings;
-using UnityEngine.Localization;
 
 /// <summary>
 /// This class contains the behavior related to the buttons used for each category.
@@ -12,78 +11,61 @@ public class CategoryButton : MonoBehaviour
 {
     public TextMeshProUGUI categoryName; // text space for the name
     public Button buttonComponent; // button image
-    public TextAsset jsonCategory; // json file containing all information
-    public string jsonCategoryName;
+    public string jsonCategoryName; // name of a built-in category in the category database
     public Image categoryImage; // category symbol on the button
-    protected Category category;
-    protected bool singleSelect;
-    protected ColorBlock unselectedColor;
-    protected ColorBlock selectedColor;
 
     // Competition Position Mark
     public GameObject mark;
     public TextMeshProUGUI markText;
-    protected int position;
-    public string customFilePath = "";
 
-    // Start is called before the first frame update
+    private ColorBlock unselectedColor;
+    private ColorBlock selectedColor;
+
+    public Category Category { get; private set; }
+    /// <summary>
+    /// File a custom category was loaded from, or null for built-in categories.
+    /// </summary>
+    public string CustomFilePath { get; private set; }
+
+    /// <summary>
+    /// Sets up the button for a custom category. Must be called before the button starts.
+    /// </summary>
+    public void InitCustom(Category category, string filePath)
+    {
+        Category = category;
+        CustomFilePath = filePath;
+    }
+
     async void Start()
     {
         await LocalizationSettings.InitializationOperation.Task;
-        LoadCategoryInfo();
-        // Define colors for different states
-        unselectedColor = SetColor(unselectedColor, Color.white);
-        selectedColor = SetColor(selectedColor, Color.green);
+        Category ??= CategoryDatabase.Get(jsonCategoryName);
+        categoryName.text = Category.title;
+        categoryImage.sprite = Icons.Load(Category.iconName);
+        unselectedColor = ColorsWith(Color.white);
+        selectedColor = ColorsWith(Color.green);
         // Initialize color value depending on previous game state and game type
-        if (Competition.ContainsCategory(category) && (Competition.gameType != Const.GameModes.QuickPlay))
-        {
+        if (Competition.ContainsCategory(Category) && (Competition.gameType != Const.GameModes.QuickPlay))
             SetCategory_selected();
-        }
         else
-        {
             buttonComponent.colors = unselectedColor;
-        }
     }
 
-    protected virtual void LoadCategoryInfo(){
-        category = CategoryDatabase.Get(jsonCategoryName);
-        categoryName.text = category.title;
-        Sprite categorySprite = Resources.Load<Sprite>(category.iconName);
-        categoryImage.sprite = Resources.Load<Sprite>(categorySprite == null? "default" : category.iconName);
-        
-    }
-    
     public void SetCategory() {
         if (Competition.gameType == Const.GameModes.QuickPlay){
-            Competition.StartCompetition(new[] { category });
+            Competition.StartCompetition(new[] { Category });
             SceneManager.LoadScene(Const.SCENE_PRESENT);
             return;
         }
-        if (!singleSelect){
-            Competition.ToggleCategory(category);
-            if (Competition.gameType == Const.GameModes.Competition)
-                RefreshCompetitionMarks();
-        }
-        ChangeButtonColors();
-    }
-
-    /// <summary>
-    /// Change the color of the button, from selected to unselected and vice versa.
-    /// </summary>
-    private void ChangeButtonColors(){
-        if (buttonComponent.colors.Equals(unselectedColor))
-            buttonComponent.colors = selectedColor;
-        else
-            buttonComponent.colors = unselectedColor;
+        Competition.ToggleCategory(Category);
+        if (Competition.gameType == Const.GameModes.Competition)
+            RefreshCompetitionMarks();
+        buttonComponent.colors = Competition.ContainsCategory(Category) ? selectedColor : unselectedColor;
     }
 
     public void SetCategoryAsEdit() {
-        CategoryCreator.originalCategory = category;
-        CategoryCreator.origFilePath = customFilePath;
-    }
-
-    public void SetSingleSelect(){
-        singleSelect = true;
+        CategoryCreator.originalCategory = Category;
+        CategoryCreator.origFilePath = CustomFilePath;
     }
 
     public void SetCategory_unselected(){
@@ -97,8 +79,7 @@ public class CategoryButton : MonoBehaviour
             // The position is read straight from the selection order, so it stays correct even if
             // the selection was made in another mode (e.g. Mash-Up) or the button list is stale.
             mark.SetActive(true);
-            position = Competition.GetCategoryPosition(category) + 1;
-            markText.text = position.ToString();
+            markText.text = (Competition.GetCategoryPosition(Category) + 1).ToString();
         }
     }
 
@@ -107,31 +88,20 @@ public class CategoryButton : MonoBehaviour
     /// </summary>
     private static void RefreshCompetitionMarks(){
         foreach (CategoryButton cb in FindObjectsOfType<CategoryButton>(true)){
-            if (cb.category == null || cb.mark == null) // button still loading its data, or has no mark
+            if (cb.Category == null || cb.mark == null) // button still loading its data, or has no mark
                 continue;
-            int index = Competition.GetCategoryPosition(cb.category);
-            bool isSelected = index >= 0;
-            cb.mark.SetActive(isSelected);
-            if (!isSelected)
-                continue;
-            cb.position = index + 1;
-            cb.markText.text = cb.position.ToString();
+            int index = Competition.GetCategoryPosition(cb.Category);
+            cb.mark.SetActive(index >= 0);
+            if (index >= 0)
+                cb.markText.text = (index + 1).ToString();
         }
     }
 
-    public void RemoveCategory(){
-        Competition.RemoveCategory(category);
-    }
-
-    /// <summary>
-    /// 
-    /// </summary>
-    /// <param name="cb"></param>
-    /// <param name="color"></param>
-    private ColorBlock SetColor(ColorBlock cb, Color color){
-        cb = buttonComponent.colors;
-        cb.normalColor = color;
-        cb.selectedColor = color;
-        return cb;
+    /// <returns>The button's current colors, using the given color for its normal and selected states.</returns>
+    private ColorBlock ColorsWith(Color color){
+        ColorBlock colors = buttonComponent.colors;
+        colors.normalColor = color;
+        colors.selectedColor = color;
+        return colors;
     }
 }
