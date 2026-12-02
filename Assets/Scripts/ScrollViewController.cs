@@ -5,6 +5,9 @@ using UnityEngine.UI;
 /// <summary>
 /// Remembers the vertical scroll position of a scroll view between visits to its scene.
 /// </summary>
+// Runs after the default execution order, so buttons created by other scripts' Start (f.e. custom categories)
+// already exist when the saved position is restored.
+[DefaultExecutionOrder(100)]
 public class ScrollViewController : MonoBehaviour
 {
     public ScrollRect scrollRect;
@@ -25,6 +28,9 @@ public class ScrollViewController : MonoBehaviour
     void Start()
     {
         lastPosition = PlayerPrefs.GetFloat(prefKey, 1f); // 1 = top of the list
+        // The layout groups and size fitters only resize the content at the end of the frame. Restoring the position
+        // before that maps it onto the old content size, and the content visibly jumps once the real size is applied.
+        LayoutRebuilder.ForceRebuildLayoutImmediate(scrollRect.content);
         scrollRect.verticalNormalizedPosition = lastPosition;
     }
 
