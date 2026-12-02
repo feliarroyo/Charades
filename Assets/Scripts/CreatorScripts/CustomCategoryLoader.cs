@@ -46,39 +46,25 @@ public class CustomCategoryLoader : MonoBehaviour
     void Start()
     {
         status = Status.Edit;
-        CreateCustomCategoryButtons(categoryButtonPrefab, customParent, true);
+        CreateCustomCategoryButtons(categoryButtonPrefab, customParent);
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR
         importButtonLabel.text = Localize(LABEL_OPENFOLDER, LABEL_OPENFOLDER_EN);
 #endif
     }
 
-    public static void CreateCustomCategoryButtons(GameObject prefab, GameObject parent, bool singleSelect = false)
+    public static void CreateCustomCategoryButtons(GameObject prefab, GameObject parent)
     {
-        CategoryCreator.CreateCustomDirectory();
+        CustomCategoryFiles.EnsureDirectory();
         foreach (string file in Directory.GetFiles(Const.customDirectory, "*.json"))
         {
-            string json;
-            try
-            {
-                json = File.ReadAllText(file);
-            }
-            catch (System.Exception e)
-            {
-                Debug.LogWarning($"Could not read custom category file {file}: {e.Message}");
-                continue;
-            }
             // Skip anything that isn't a playable category.
-            if (!CustomCategoryFiles.TryParse(json, out Category category))
+            if (!CustomCategoryFiles.TryLoad(file, out Category category))
             {
                 Debug.LogWarning($"Ignoring invalid custom category file: {file}");
                 continue;
             }
             GameObject newGameObject = Instantiate(prefab, parent.transform);
-            newGameObject.GetComponentInChildren<CategoryButton_Custom>().jsonCategoryName = Path.GetFileNameWithoutExtension(file);
-            newGameObject.GetComponentInChildren<CategoryButton_Custom>().jsonCategory = new TextAsset(JsonUtility.ToJson(category));
-            newGameObject.GetComponentInChildren<CategoryButton_Custom>().customFilePath = file;
-            if (singleSelect)
-                newGameObject.GetComponentInChildren<CategoryButton_Custom>().SetSingleSelect();
+            newGameObject.GetComponentInChildren<CategoryButton>().InitCustom(category, file);
         }
     }
 
@@ -88,29 +74,15 @@ public class CustomCategoryLoader : MonoBehaviour
     public void ImportCategory()
     {
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR
-        string filePath = Application.persistentDataPath + "/customCategories";
-        ShowCustomFolder(filePath);
+        CustomCategoryFiles.EnsureDirectory();
+        CustomCategoryFiles.ShowInExplorer(Const.customDirectory);
 #endif
 #if UNITY_ANDROID
         NativeFilePicker.Permission permission = NativeFilePicker.PickFile((path) =>
             {
-                if (path == null) // picker cancelled
-                    return;
-                string json;
-                try
-                {
-                    json = File.ReadAllText(path);
-                }
-                catch (System.Exception e)
-                {
-                    Debug.LogWarning($"Could not read imported file {path}: {e.Message}");
-                    return;
-                }
                 // Validated by content, since shared files are sometimes renamed by the apps they pass through.
-                if (!CustomCategoryFiles.TryParse(json, out Category category))
-                {
+                if (path == null || !CustomCategoryFiles.TryLoad(path, out Category category)) // null if the picker was cancelled
                     return;
-                }
                 string savePath = CustomCategoryFiles.GetPathForTitle(category.title);
                 if (CustomCategoryFiles.IsTitleInUse(category.title, null) || File.Exists(savePath))
                 {
@@ -118,7 +90,7 @@ public class CustomCategoryLoader : MonoBehaviour
                 }
                 try
                 {
-                    CategoryCreator.CreateCustomDirectory();
+                    CustomCategoryFiles.EnsureDirectory();
                     CustomCategoryFiles.Save(JsonUtility.ToJson(category), savePath, null);
                 }
                 catch (System.Exception e)
@@ -129,12 +101,6 @@ public class CustomCategoryLoader : MonoBehaviour
                 SceneManager.LoadScene(SceneManager.GetActiveScene().name); // reload to show the imported category
             });
 #endif
-    }
-
-    public void ShowCustomFolder(string filePath)
-    {
-        filePath = filePath.Replace(@"/", @"\");   // explorer doesn't like front slashes
-        System.Diagnostics.Process.Start("explorer.exe", filePath);
     }
 
     public void SetExportMode()
