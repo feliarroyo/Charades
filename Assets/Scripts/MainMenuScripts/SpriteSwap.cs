@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.Localization;
@@ -9,13 +10,15 @@ using UnityEngine.UI;
 /// <summary>
 /// Swaps an Image's sprite according to the selected locale.
 ///
-/// Replaces GameObjectLocalizer for sprites because that component releases the
-/// handle of the sprite currently on screen before the new one has loaded, and lets
-/// stale (superseded) loads still apply. When the old sprite's texture gets unloaded
-/// in between, the image renders black for a frame or stays blank.
+/// Why not GameObjectLocalizer / LocalizedSprite: Unity Localization owns the assets it
+/// loads and releases ALL of them on every locale change (LocalizedDatabase.OnLocaleChanged
+/// -> AssetTable.ReleaseAssets), before the new locale's asset has loaded. The sprite on
+/// screen gets destroyed for a moment (black frame), or for good (blank/white image).
 ///
-/// Here the displayed sprite's handle is kept alive until its replacement is
-/// already assigned, superseded loads are ignored, and the sprite is never cleared.
+/// Here we only use Localization to look up which asset each locale uses (its GUID), and
+/// load it ourselves through Addressables so we own the reference. Every locale's variant
+/// is preloaded and kept until this object is destroyed, so a language change is just a
+/// sprite assignment in the same frame. The image is never cleared.
 /// </summary>
 [RequireComponent(typeof(Image))]
 public class SpriteSwap : MonoBehaviour
@@ -23,15 +26,9 @@ public class SpriteSwap : MonoBehaviour
     public LocalizedSprite localizedSprite;
 
     private Image image;
-
-    // Keeps the sprite currently shown loaded.
-    private AsyncOperationHandle<Sprite> shownHandle;
-    private Locale shownLocale;
-
-    // In-flight load, if any.
-    private AsyncOperationHandle<Sprite> pendingHandle;
-    private Locale pendingLocale;
-    private int requestVersion;
+    private readonly Dictionary<Locale, AsyncOperationHandle<Sprite>> variants =
+        new Dictionary<Locale, AsyncOperationHandle<Sprite>>();
+    private bool destroyed;
 
     void Awake()
     {
@@ -44,101 +41,102 @@ public class SpriteSwap : MonoBehaviour
             return;
 
         LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
-        StartCoroutine(InitialRefresh());
+        StartCoroutine(Initialize());
     }
 
     void OnDisable()
     {
         LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
-        CancelPending();
     }
 
     void OnDestroy()
     {
-        CancelPending();
-        ReleaseHandle(ref shownHandle);
-        shownLocale = null;
+        destroyed = true;
+        foreach (var handle in variants.Values)
+        {
+            if (handle.IsValid())
+                Addressables.Release(handle);
+        }
+        variants.Clear();
     }
 
-    IEnumerator InitialRefresh()
+    IEnumerator Initialize()
     {
-        var localeOp = LocalizationSettings.SelectedLocaleAsync;
-        if (!localeOp.IsDone)
-            yield return localeOp;
+        var init = LocalizationSettings.InitializationOperation;
+        if (!init.IsDone)
+            yield return init;
 
-        // Use the current value rather than localeOp.Result: the locale may have been
-        // changed (e.g. restored from settings) while we were waiting.
+        // Preload every language so later swaps are instant.
+        foreach (var locale in LocalizationSettings.AvailableLocales.Locales)
+        {
+            if (!variants.ContainsKey(locale))
+                yield return LoadVariant(locale);
+        }
+
+        // Use the current value: the locale may have changed while we waited.
         OnLocaleChanged(LocalizationSettings.SelectedLocale);
+    }
+
+    /// <summary>
+    /// Looks up the asset GUID for the locale and loads it with our own Addressables handle.
+    /// </summary>
+    IEnumerator LoadVariant(Locale locale)
+    {
+        var entryOp = LocalizationSettings.AssetDatabase.GetTableEntryAsync(
+            localizedSprite.TableReference, localizedSprite.TableEntryReference, locale);
+        Addressables.ResourceManager.Acquire(entryOp);
+        if (!entryOp.IsDone)
+            yield return entryOp;
+
+        string guid = null;
+        if (entryOp.Status == AsyncOperationStatus.Succeeded && entryOp.Result.Entry != null)
+            guid = entryOp.Result.Entry.Guid;
+        Addressables.Release(entryOp);
+
+        if (destroyed || variants.ContainsKey(locale) || string.IsNullOrEmpty(guid))
+            yield break;
+
+        var handle = Addressables.LoadAssetAsync<Sprite>(guid);
+        variants[locale] = handle;
+        if (!handle.IsDone)
+            yield return handle;
     }
 
     void OnLocaleChanged(Locale locale)
     {
-        if (locale == null)
+        if (locale == null || destroyed)
             return;
 
-        // Already shown or already loading this locale.
-        if (pendingHandle.IsValid())
+        if (variants.TryGetValue(locale, out var handle))
         {
-            if (pendingLocale == locale)
-                return;
-        }
-        else if (shownLocale == locale)
-        {
+            if (handle.IsDone)
+                Apply(handle);
+            else
+                handle.Completed += h => ApplyIfCurrent(h, locale);
             return;
         }
 
-        CancelPending();
-
-        var handle = LocalizationSettings.AssetDatabase.GetLocalizedAssetAsync<Sprite>(
-            localizedSprite.TableReference, localizedSprite.TableEntryReference, locale);
-        Addressables.ResourceManager.Acquire(handle);
-
-        pendingHandle = handle;
-        pendingLocale = locale;
-        int version = ++requestVersion;
-
-        if (handle.IsDone)
-            OnLoaded(handle, version);
-        else
-            handle.Completed += h => OnLoaded(h, version);
+        // Not loaded yet (e.g. change while preloading): load it, then apply if still selected.
+        if (isActiveAndEnabled)
+            StartCoroutine(LoadAndApply(locale));
     }
 
-    void OnLoaded(AsyncOperationHandle<Sprite> handle, int version)
+    IEnumerator LoadAndApply(Locale locale)
     {
-        // Superseded or cancelled: CancelPending already released it.
-        if (version != requestVersion || this == null)
-            return;
+        yield return LoadVariant(locale);
+        if (variants.TryGetValue(locale, out var handle))
+            ApplyIfCurrent(handle, locale);
+    }
 
-        if (handle.Status == AsyncOperationStatus.Succeeded && handle.Result != null)
-        {
-            // Assign the new sprite first, then let go of the old one.
+    void ApplyIfCurrent(AsyncOperationHandle<Sprite> handle, Locale locale)
+    {
+        if (!destroyed && LocalizationSettings.SelectedLocale == locale)
+            Apply(handle);
+    }
+
+    void Apply(AsyncOperationHandle<Sprite> handle)
+    {
+        if (handle.Status == AsyncOperationStatus.Succeeded && handle.Result != null && image.sprite != handle.Result)
             image.sprite = handle.Result;
-
-            ReleaseHandle(ref shownHandle);
-            shownHandle = handle;
-            shownLocale = pendingLocale;
-        }
-        else
-        {
-            // Keep whatever is currently shown instead of leaving a blank spot.
-            ReleaseHandle(ref handle);
-        }
-
-        pendingHandle = default;
-        pendingLocale = null;
-    }
-
-    void CancelPending()
-    {
-        requestVersion++;
-        ReleaseHandle(ref pendingHandle);
-        pendingLocale = null;
-    }
-
-    static void ReleaseHandle(ref AsyncOperationHandle<Sprite> handle)
-    {
-        if (handle.IsValid())
-            Addressables.Release(handle);
-        handle = default;
     }
 }
