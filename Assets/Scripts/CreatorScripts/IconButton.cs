@@ -27,7 +27,7 @@ public class IconButton : MonoBehaviour
     /// and returns to the main screen in the Creator.
     /// </summary>
     public void UseSprite(){
-        CategoryCreator.SetImage(iconName, iconImage);
+        CategoryCreator.creator.SetIcon(iconName, iconImage.sprite);
         CategoryCreator.creator.ShowIconCanvas(false);
     }
 }

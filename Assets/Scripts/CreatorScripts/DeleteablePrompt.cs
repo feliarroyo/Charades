@@ -13,7 +13,7 @@ public class DeleteablePrompt : MonoBehaviour
         prompt.text = value;
     }
     public void RemovePrompt(){
-        GameObject.Find("CategoryCreator").GetComponent<CategoryCreator>().RemoveQuestion(prompt.text);
+        CategoryCreator.creator.RemoveQuestion(prompt.text);
         Destroy(gameObject);
     }
 
