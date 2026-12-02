@@ -23,7 +23,7 @@ public static class Competition
     private static readonly Dictionary<string, List<string>> unusedPrompts = new();
     public static List<Category> categories = new(); // categories selected in the menu, in selection order
     private static List<IReadOnlyList<Category>> rounds = new();
-    public static List<string> teamNames = new() { Const.DEFAULT_TEAM1, Const.DEFAULT_TEAM2 };
+    private static readonly string[] teamNames = new string[2]; // names typed in the menu; empty means the default name
     public static Dictionary<int, List<int>> scores = new();
     private static int currentRound = 0;
     private static int currentTeam = 0;
@@ -107,7 +107,7 @@ public static class Competition
         return new Category()
         {
             title = Const.MASHUP_NAME,
-            description = Const.EnglishLocaleActive() ? Const.MASHUP_DESC_EN : Const.MASHUP_DESC,
+            description = Strings.Get("mashupPresentationDesc"),
             iconName = Const.MASHUP_ICON,
             questions = new()
         };
@@ -153,24 +153,21 @@ public static class Competition
 
     public static string GetNextTeamName()
     {
-        if (Settings.TeamCount == 1)
-            return Const.NOTEAM;
-        return teamNames[currentTeam];
+        return GetTeamName(currentTeam);
+    }
+
+    /// <returns>Name of the given team (starting at 0), or its default name if none was typed.</returns>
+    public static string GetTeamName(int team)
+    {
+        if (string.IsNullOrWhiteSpace(teamNames[team]))
+            return Strings.Get(team == 0 ? "team1" : "team2");
+        return teamNames[team];
     }
 
     public static void SetTeamName(int i, string name)
     {
-        if (string.IsNullOrWhiteSpace(name)) // Use default names, aren't saved as prefs.
-        {
-            if (i == 0)
-                name = Const.EnglishLocaleActive() ? Const.DEFAULT_TEAM1_EN : Const.DEFAULT_TEAM1;
-            else if (i == 1)
-                name = Const.EnglishLocaleActive() ? Const.DEFAULT_TEAM2_EN : Const.DEFAULT_TEAM2;
-        }
-        else // Custom name provided, save it
-        {
+        if (!string.IsNullOrWhiteSpace(name)) // default names aren't saved, so they follow the language
             Settings.SetTeamName(i, name);
-        }
         teamNames[i] = name;
     }
 

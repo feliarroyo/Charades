@@ -13,9 +13,6 @@ public class FinalResults : MonoBehaviour
     private List<int> scores;
     private bool tiedGame;
     private int winnerIndex, winnerScore;
-    private const string changeCategoryName = "Cambiar categorías";
-    private const string changeCategoryName_EN = "Change Categories";
-    private const string changeCategoryName_EN_singular = "Change Category";
 
     // Start is called before the first frame update
     void Start()
@@ -25,33 +22,16 @@ public class FinalResults : MonoBehaviour
     }
 
     private void WriteScreen(){
-        if (!Settings.TeamsEnabled) { // Single-player game
-            if (Const.EnglishLocaleActive())
-                WriteText("Game Over!", "Score", $"{scores[0]}");
-            else
-                WriteText("¡Fin del juego!", "Puntaje", $"{scores[0]}");
-        }
+        if (!Settings.TeamsEnabled) // Single-player game
+            WriteText(Strings.Get("gameOverTitle"), Strings.Get("scoreLabel"), $"{scores[0]}");
         else
         {
-            if (tiedGame)
-                WriteText(Const.EnglishLocaleActive() ? "It's a tie!" : "¡Empate!", $"{GetAllTeamNameText()}", $"{GetAllTeamScoreText()}");
-            else
-                WriteText(GetWinnerTeamHeader(), $"{GetAllTeamNameText()}", $"{GetAllTeamScoreText()}");
+            string header = tiedGame ? Strings.Get("tieTitle") : Strings.Get("winnerTitle", Competition.GetTeamName(winnerIndex));
+            WriteText(header, GetAllTeamNameText(), GetAllTeamScoreText());
         }
-        // Change button text on QP
-        changeCatText.text = Const.EnglishLocaleActive() ? changeCategoryName_EN : changeCategoryName;
-        if (Competition.gameType == Const.GameModes.QuickPlay)
-        {
-            changeCatText.text = Const.EnglishLocaleActive() ? changeCategoryName_EN_singular : changeCategoryName.TrimEnd('s');
-        }
-    }
-
-    private string GetWinnerTeamHeader()
-    {
-        if (Const.EnglishLocaleActive())
-            return $"{Competition.teamNames[winnerIndex]} Wins!";
-        else
-            return $"¡{Competition.teamNames[winnerIndex]} gana!";
+        // Quick Play only has one category to change
+        bool singleCategory = Competition.gameType == Const.GameModes.QuickPlay;
+        changeCatText.text = Strings.Get(singleCategory ? "changeCategoryButton" : "changeCategoriesButton");
     }
     // currently hard-coded for two teams, change for potentially larger numbers of teams.
     private string GetAllTeamScoreText()
@@ -77,7 +57,7 @@ public class FinalResults : MonoBehaviour
 
     private string GetTeamNameText(int i){
         bool isWinner = scores[i]==winnerScore;
-        return $"{(isWinner? $"<color=green>{Competition.teamNames[i]}</color>" : $"{Competition.teamNames[i]}")}";
+        return isWinner ? $"<color=green>{Competition.GetTeamName(i)}</color>" : Competition.GetTeamName(i);
 
         
     }

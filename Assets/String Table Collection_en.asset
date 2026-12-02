@@ -466,10 +466,122 @@ MonoBehaviour:
     m_Localized: 0 points
     m_Metadata:
       m_Items: []
+  - m_Id: 40000000000000001
+    m_Localized: "Prompts from any of the selected categories can show up!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40000000000000002
+    m_Localized: "Correct"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40000000000000003
+    m_Localized: "Skipped"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40000000000000004
+    m_Localized: "Time's up!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40000000000000005
+    m_Localized: "Prepare yourself!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40000000000000006
+    m_Localized: "{0} {0:plural:point|points}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40000000000000007
+    m_Localized: "({0} unanswered)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40000000000000008
+    m_Localized: "Game Over!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40000000000000009
+    m_Localized: "Score"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40000000000000010
+    m_Localized: "It's a tie!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40000000000000011
+    m_Localized: "Change Category"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40000000000000012
+    m_Localized: "Empty prompts cannot be added."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40000000000000013
+    m_Localized: "This prompt has already been added."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40000000000000014
+    m_Localized: "The category must be named."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40000000000000015
+    m_Localized: "The category does not have enough prompts."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40000000000000016
+    m_Localized: "The category must have a description."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40000000000000017
+    m_Localized: "A category with that name already exists."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40000000000000018
+    m_Localized: "The category could not be saved."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40000000000000019
+    m_Localized: "Charades - Custom category"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40000000000000020
+    m_Localized: "You can add this category to Charades in the Category Creator, by pressing the Import Category button and selecting the file."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40000000000000021
+    m_Localized: "Open Folder"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40000000000000022
+    m_Localized: "Edit Categories"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40000000000000023
+    m_Localized: "Select the category you want to share"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40000000000000024
+    m_Localized: "Select the category you want to delete"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40000000000000025
+    m_Localized: "Stop deleting"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40000000000000026
+    m_Localized: "Screen or Gyro"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40000000000000027
+    m_Localized: "Touchscreen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40000000000000028
+    m_Localized: "Gyroscope"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
     - rid: 8464436551449837617
       type: {class: SmartFormatTag, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
-        m_Entries: 0020413eb30c00000020817ac00a000000200149bb0a000000204164590a0000002001c544d0180000208167e60a0000
+        m_Entries: 0020413eb30c00000020817ac00a000000200149bb0a000000204164590a0000002001c544d0180000208167e60a0000060004bfc91b8e00070004bfc91b8e00

@@ -2,7 +2,6 @@ using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using UnityEngine.Localization.Settings;
 using UnityEngine.UI;
 
 public class Presentation : MonoBehaviour
@@ -16,17 +15,10 @@ public class Presentation : MonoBehaviour
     // Start is called before the first frame update
     void Start()
     {
-        if (Const.EnglishLocaleActive())
-        {
-            if (!Settings.TeamsEnabled)
-                team_text.text = Const.NOTEAM_EN + "!";
-            else
-                team_text.text = "It's " + Competition.GetNextTeamName() + "'s turn!";
-        }
-        else
-            team_text.text = "¡Es el turno de " + Competition.GetNextTeamName() + "!";
-        // Mash-Up mode (uses standard presentation when only one category is selected)
-            LoadCurrentCategory();
+        team_text.text = Settings.TeamsEnabled
+            ? Strings.Get("teamTurn", Competition.GetNextTeamName())
+            : Strings.Get("noTeamTurn");
+        LoadCurrentCategory();
     }
 
     private void LoadCurrentCategory(){

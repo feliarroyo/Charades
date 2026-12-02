@@ -21,14 +21,7 @@ public class Score : MonoBehaviour
 
     /// <returns>Text string according to the score currently obtained.</returns>
     public static string GetScoreText(){
-        if (Const.EnglishLocaleActive())
-        {
-            return (score == 1) ? "1 point" : score + " points";
-        }
-        else
-        {
-            return (score == 1) ? "1 acierto" : score + " aciertos";
-        }
+        return Strings.Get("pointCount", score);
     }
 
     public static int GetSkipCount(){

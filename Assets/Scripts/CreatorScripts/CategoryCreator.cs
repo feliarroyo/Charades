@@ -42,24 +42,6 @@ public class CategoryCreator : MonoBehaviour
     private bool wereChangesMade = false;
     private int warningsRunning = 0;
 
-    // Warnings
-    private const string
-        WARNING_EMPTYPROMPT = "No se puede agregar un enunciado vacío.",
-        WARNING_EMPTYPROMPT_EN = "Empty prompts cannot be added.",
-        WARNING_REPEATPROMPT = "Este enunciado ya fue agregado.",
-        WARNING_REPEATPROMPT_EN = "This prompt has already been added.",
-        WARNING_EMPTYTITLE = "Debes ponerle un nombre a la categoría.",
-        WARNING_EMPTYTITLE_EN = "The category must be named.",
-        WARNING_ZEROPROMPTS = "La categoría no tiene suficientes enunciados.",
-        WARNING_ZEROPROMPTS_EN = "The category does not have enough prompts.",
-        WARNING_EMPTYDESC = "La categoría no tiene una descripción.",
-        WARNING_EMPTYDESC_EN = "The category must have a description.",
-        WARNING_TITLEINUSE = "Ya existe una categoría con ese nombre.",
-        WARNING_TITLEINUSE_EN = "A category with that name already exists.",
-        WARNING_SAVEERROR = "No se pudo guardar la categoría.",
-        WARNING_SAVEERROR_EN = "The category could not be saved."
-    ;
-
     private static bool IsEditing => !Config.creatingNewCategory;
 
     void Start()
@@ -130,9 +112,9 @@ public class CategoryCreator : MonoBehaviour
         string newQuestion = CustomCategoryFiles.Normalize(promptInputField.text);
         promptInputField.text = "";
         if (newQuestion.Length == 0)
-            ShowWarning(WARNING_EMPTYPROMPT, WARNING_EMPTYPROMPT_EN);
+            ShowWarning("warningEmptyPrompt");
         else if (questions.Contains(newQuestion))
-            ShowWarning(WARNING_REPEATPROMPT, WARNING_REPEATPROMPT_EN);
+            ShowWarning("warningRepeatPrompt");
         else
         {
             wereChangesMade = true;
@@ -193,11 +175,11 @@ public class CategoryCreator : MonoBehaviour
     private bool IsCategoryAllowed()
     {
         if (categoryTitle.Length == 0)
-            ShowWarning(WARNING_EMPTYTITLE, WARNING_EMPTYTITLE_EN);
+            ShowWarning("warningEmptyTitle");
         else if (questions.Count == 0)
-            ShowWarning(WARNING_ZEROPROMPTS, WARNING_ZEROPROMPTS_EN);
+            ShowWarning("warningZeroPrompts");
         else if (description.Length == 0)
-            ShowWarning(WARNING_EMPTYDESC, WARNING_EMPTYDESC_EN);
+            ShowWarning("warningEmptyDesc");
         else
             return true;
         return false;
@@ -223,7 +205,7 @@ public class CategoryCreator : MonoBehaviour
             CustomCategoryFiles.WouldOverwriteOtherFile(savePath, previousPath))
         {
             failSound.PlayClip();
-            ShowWarning(WARNING_TITLEINUSE, WARNING_TITLEINUSE_EN);
+            ShowWarning("warningTitleInUse");
             return;
         }
         try
@@ -234,7 +216,7 @@ public class CategoryCreator : MonoBehaviour
         {
             Debug.LogException(e);
             failSound.PlayClip();
-            ShowWarning(WARNING_SAVEERROR, WARNING_SAVEERROR_EN);
+            ShowWarning("warningSaveError");
             return;
         }
         origFilePath = savePath;
@@ -242,9 +224,10 @@ public class CategoryCreator : MonoBehaviour
         sceneLoader.LoadLastScene();
     }
 
-    private void ShowWarning(string warning, string warningEN)
+    /// <param name="key">String table key of the warning.</param>
+    private void ShowWarning(string key)
     {
-        StartCoroutine(ShowWarningText(Const.EnglishLocaleActive() ? warningEN : warning));
+        StartCoroutine(ShowWarningText(Strings.Get(key)));
     }
 
     IEnumerator ShowWarningText(string warning)

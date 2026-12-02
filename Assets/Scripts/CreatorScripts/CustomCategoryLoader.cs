@@ -24,22 +24,15 @@ public class CustomCategoryLoader : MonoBehaviour
     public TextMeshProUGUI deleteButtonLabel;
     public TextMeshProUGUI titleLabel;
 
-    // Labels that change with the screen mode
+    // String table keys of the labels that change with the screen mode
     private const string
-        LABEL_OPENFOLDER = "Ver directorio",
-        LABEL_OPENFOLDER_EN = "Open Folder",
-        LABEL_SHARE = "Compartir categoría",
-        LABEL_SHARE_EN = "Share Category",
-        LABEL_DELETE = "Borrar categoría",
-        LABEL_DELETE_EN = "Delete Category",
-        LABEL_EDIT = "Editar categorías",
-        LABEL_EDIT_EN = "Edit Categories",
-        LABEL_CREATOR = "Creador de categorías",
-        LABEL_CREATOR_EN = "Category Creator",
-        LABEL_SELECTSHARE = "Selecciona la categoría que quieras compartir",
-        LABEL_SELECTSHARE_EN = "Select the category you want to share",
-        LABEL_SELECTDELETE = "Selecciona la categoría que quieras borrar",
-        LABEL_SELECTDELETE_EN = "Select the category you want to delete"
+        LABEL_OPENFOLDER = "openFolderButton",
+        LABEL_SHARE = "shareCategoryButton",
+        LABEL_DELETE = "deleteCategoryButton",
+        LABEL_EDIT = "editCategoriesButton",
+        LABEL_CREATOR = "categoryCreatorHeader",
+        LABEL_SELECTSHARE = "selectShareTitle",
+        LABEL_SELECTDELETE = "selectDeleteTitle"
     ;
 
     // Start is called before the first frame update
@@ -48,7 +41,7 @@ public class CustomCategoryLoader : MonoBehaviour
         status = Status.Edit;
         CreateCustomCategoryButtons(categoryButtonPrefab, customParent);
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR
-        importButtonLabel.text = Localize(LABEL_OPENFOLDER, LABEL_OPENFOLDER_EN);
+        importButtonLabel.text = Strings.Get(LABEL_OPENFOLDER);
 #endif
     }
 
@@ -109,15 +102,15 @@ public class CustomCategoryLoader : MonoBehaviour
         {
             case Status.Export:
                 status = Status.Edit;
-                exportButtonLabel.text = Localize(LABEL_SHARE, LABEL_SHARE_EN);
-                titleLabel.text = Localize(LABEL_CREATOR, LABEL_CREATOR_EN);
+                exportButtonLabel.text = Strings.Get(LABEL_SHARE);
+                titleLabel.text = Strings.Get(LABEL_CREATOR);
                 break;
             default:
                 if (status == Status.Delete)
-                    deleteButtonLabel.text = Localize(LABEL_DELETE, LABEL_DELETE_EN);
+                    deleteButtonLabel.text = Strings.Get(LABEL_DELETE);
                 status = Status.Export;
-                exportButtonLabel.text = Localize(LABEL_EDIT, LABEL_EDIT_EN);
-                titleLabel.text = Localize(LABEL_SELECTSHARE, LABEL_SELECTSHARE_EN);
+                exportButtonLabel.text = Strings.Get(LABEL_EDIT);
+                titleLabel.text = Strings.Get(LABEL_SELECTSHARE);
                 break;
         }
     }
@@ -128,21 +121,17 @@ public class CustomCategoryLoader : MonoBehaviour
         {
             case Status.Delete:
                 status = Status.Edit;
-                deleteButtonLabel.text = Localize(LABEL_DELETE, LABEL_DELETE_EN);
-                titleLabel.text = Localize(LABEL_CREATOR, LABEL_CREATOR_EN);
+                deleteButtonLabel.text = Strings.Get(LABEL_DELETE);
+                titleLabel.text = Strings.Get(LABEL_CREATOR);
                 break;
             default:
                 if (status == Status.Export)
-                    exportButtonLabel.text = Localize(LABEL_SHARE, LABEL_SHARE_EN);
+                    exportButtonLabel.text = Strings.Get(LABEL_SHARE);
                 status = Status.Delete;
-                deleteButtonLabel.text = Localize(LABEL_EDIT, LABEL_EDIT_EN);
-                titleLabel.text = Localize(LABEL_SELECTDELETE, LABEL_SELECTDELETE_EN);
+                deleteButtonLabel.text = Strings.Get(LABEL_EDIT);
+                titleLabel.text = Strings.Get(LABEL_SELECTDELETE);
                 break;
         }
     }
 
-    private static string Localize(string text, string textEN)
-    {
-        return Const.EnglishLocaleActive() ? textEN : text;
-    }
 }

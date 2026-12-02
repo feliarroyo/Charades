@@ -11,7 +11,6 @@ public class RoundResults : MonoBehaviour
     public TextMeshProUGUI answers_text;
     public TextMeshProUGUI skips_text;
     public MusicPlayer music;
-    private string hit_string;
 
     // Start is called before the first frame update
     void Start()
@@ -19,10 +18,9 @@ public class RoundResults : MonoBehaviour
         music.PlayTrack();
         Config.MenuConfig();
         answers_text.text = FillInAnswers();
-        hit_string = Const.EnglishLocaleActive() ? " point" : " acierto";
-        score_text.text = FillInScore();
+        score_text.text = Score.GetScoreText();
         int skips = Score.GetSkipCount();
-        skips_text.text = skips == 0? "" : "(" + skips + (Const.EnglishLocaleActive() ? " unanswered)" : " sin responder)");
+        skips_text.text = skips == 0 ? "" : Strings.Get("unansweredCount", skips);
     }
 
     public void ContinueGame(){
@@ -48,13 +46,5 @@ public class RoundResults : MonoBehaviour
             answers += a.Item1 + "\n";
         }
         return answers;
-    }
-
-    private string FillInScore(){
-        // returns score string
-        string score = Score.score.ToString() + hit_string;
-        if (Score.score != 1)
-            score += "s";
-        return score;
     }
 }

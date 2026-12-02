@@ -13,14 +13,7 @@ public class DeleteablePromptController : MonoBehaviour
         foreach (DeleteablePrompt p in promptContainer.GetComponentsInChildren<DeleteablePrompt>(true)){
             p.EnableDeleting(canDelete);
         }
-        switch (canDelete) {
-            case true:
-                buttonText.text = Const.EnglishLocaleActive()? "Stop deleting" : "Dejar de borrar";
-                return;
-            case false:
-                buttonText.text = Const.EnglishLocaleActive()? "Delete prompts" : "Borrar enunciados";
-                return;
-        }
+        buttonText.text = Strings.Get(canDelete ? "stopDeletingButton" : "deletePrompt");
     }
     
     // Start is called before the first frame update

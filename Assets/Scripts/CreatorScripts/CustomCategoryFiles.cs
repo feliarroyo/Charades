@@ -11,11 +11,6 @@ using UnityEngine;
 public static class CustomCategoryFiles
 {
     private const string FALLBACK_FILE_NAME = "categoria";
-    private const string
-        SHARE_SUBJECT = "Charadas - Categoría personalizada",
-        SHARE_SUBJECT_EN = "Charades - Custom category",
-        SHARE_TEXT = "Puedes agregar la categoría a Charadas en la sección de Crear categorías, pulsando el botón de Importar categoría y seleccionando el archivo.",
-        SHARE_TEXT_EN = "You can add this category to Charades in the Category Creator, by pressing the Import Category button and selecting the file.";
     private static readonly HashSet<char> invalidFileNameChars = new(Path.GetInvalidFileNameChars())
     {
         // Characters invalid on Windows are also blocked on Android, so files can be shared between both.
@@ -195,10 +190,9 @@ public static class CustomCategoryFiles
     /// </summary>
     public static void Share(string filePath)
     {
-        bool english = Const.EnglishLocaleActive();
         new NativeShare().AddFile(filePath)
-            .SetSubject(english ? SHARE_SUBJECT_EN : SHARE_SUBJECT)
-            .SetText(english ? SHARE_TEXT_EN : SHARE_TEXT)
+            .SetSubject(Strings.Get("shareSubject"))
+            .SetText(Strings.Get("shareText"))
             .Share();
     }
 

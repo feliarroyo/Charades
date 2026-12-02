@@ -7,8 +7,6 @@ using System.Collections;
 
 public class TeamSelector : MonoBehaviour
 {
-    private static readonly string[] labels = { "Sí", "No", "Enabled", "Disabled" };
-
     [Header("UI Elements")]
     [SerializeField] private TextMeshProUGUI textSpace;
     [SerializeField] private Image buttonImage;
@@ -72,10 +70,7 @@ public class TeamSelector : MonoBehaviour
 
     private void ShowTeamsUI(bool enabled)
     {
-        if (Const.EnglishLocaleActive())
-            UpdateLabel(enabled ? labels[2] : labels[3]);
-        else
-            UpdateLabel(enabled ? labels[0] : labels[1]);
+        UpdateLabel(Strings.Get(enabled ? "teamsEnabled" : "teamsDisabled"));
 
         buttonImage.sprite = buttonSprites[enabled ? 0 : 1];
 

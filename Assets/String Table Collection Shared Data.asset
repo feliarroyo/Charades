@@ -425,6 +425,118 @@ MonoBehaviour:
     m_Key: Round/Canvas/Points
     m_Metadata:
       m_Items: []
+  - m_Id: 40000000000000001
+    m_Key: mashupPresentationDesc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40000000000000002
+    m_Key: feedbackCorrect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40000000000000003
+    m_Key: feedbackSkip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40000000000000004
+    m_Key: feedbackTimeUp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40000000000000005
+    m_Key: noTeamTurn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40000000000000006
+    m_Key: pointCount
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40000000000000007
+    m_Key: unansweredCount
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40000000000000008
+    m_Key: gameOverTitle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40000000000000009
+    m_Key: scoreLabel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40000000000000010
+    m_Key: tieTitle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40000000000000011
+    m_Key: changeCategoryButton
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40000000000000012
+    m_Key: warningEmptyPrompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40000000000000013
+    m_Key: warningRepeatPrompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40000000000000014
+    m_Key: warningEmptyTitle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40000000000000015
+    m_Key: warningZeroPrompts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40000000000000016
+    m_Key: warningEmptyDesc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40000000000000017
+    m_Key: warningTitleInUse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40000000000000018
+    m_Key: warningSaveError
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40000000000000019
+    m_Key: shareSubject
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40000000000000020
+    m_Key: shareText
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40000000000000021
+    m_Key: openFolderButton
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40000000000000022
+    m_Key: editCategoriesButton
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40000000000000023
+    m_Key: selectShareTitle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40000000000000024
+    m_Key: selectDeleteTitle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40000000000000025
+    m_Key: stopDeletingButton
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40000000000000026
+    m_Key: controlsBoth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40000000000000027
+    m_Key: controlsTouch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40000000000000028
+    m_Key: controlsMotion
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

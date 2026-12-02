@@ -2,7 +2,6 @@ using System.Collections;
 using UnityEngine;
 using TMPro;
 using UnityEngine.SceneManagement;
-using UnityEngine.Localization.Settings;
 
 /// <summary>
 /// This class manages elements related to gameplay within a single round.
@@ -35,7 +34,6 @@ public class RoundGameplay : MonoBehaviour
     private PromptPool prompts;
     private RoundState state;
     private bool waitingForNeutralTilt = false;
-    private string correctString, skipString, timeOverString;
 
     public bool IsOver => state == RoundState.Over;
 
@@ -51,26 +49,7 @@ public class RoundGameplay : MonoBehaviour
         timer = GameObject.Find("Time").GetComponent<Timer>();
         timer.SetTime(Settings.RoundDuration);
         prompts = Competition.GetPromptPool();
-        InitializeLocalizeStrings();
         ShowNewPrompt();
-    }
-
-    private void InitializeLocalizeStrings()
-    {
-        switch (LocalizationSettings.SelectedLocale.Identifier.Code)
-        {
-            case "es":
-                correctString = Const.CORRECT;
-                skipString = Const.SKIP;
-                timeOverString = Const.TIME_OVER;
-                break;
-            case "en":
-            default:
-                correctString = Const.CORRECT_EN;
-                skipString = Const.SKIP_EN;
-                timeOverString = Const.TIME_OVER_EN;
-                break;
-        }
     }
 
     void Update()
@@ -140,9 +119,9 @@ public class RoundGameplay : MonoBehaviour
     {
         RecordAnswer(givePoint);
         if (givePoint)
-            SetScreen(Color.green, correctString, correctSound);
+            SetScreen(Color.green, Strings.Get("feedbackCorrect"), correctSound);
         else
-            SetScreen(Color.red, skipString, skipSound);
+            SetScreen(Color.red, Strings.Get("feedbackSkip"), skipSound);
         yield return new WaitForSeconds(CORRECT_TEXT_HIGHLIGHT_DURATION);
         hitsText.color = Color.white;
         yield return new WaitForSeconds(Settings.AnswerWaitDuration - CORRECT_TEXT_HIGHLIGHT_DURATION);
@@ -197,7 +176,7 @@ public class RoundGameplay : MonoBehaviour
         if (state == RoundState.Prompt)
             RecordAnswer(false);
         state = RoundState.Over;
-        SetScreen(Color.magenta, timeOverString, timeUpSound);
+        SetScreen(Color.magenta, Strings.Get("feedbackTimeUp"), timeUpSound);
         yield return new WaitForSeconds(TIME_UP_DURATION);
         SceneManager.LoadScene(Const.SCENE_ROUNDRESULTS);
     }

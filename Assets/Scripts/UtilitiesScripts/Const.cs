@@ -14,22 +14,7 @@ public static class Const
     };
     // Mash-Up category values
     public const string MASHUP_NAME = "Mash-Up";
-    public const string MASHUP_DESC = "¡Pueden tocar enunciados de cualquiera de las categorías seleccionadas!";
-    public const string MASHUP_DESC_EN = "Prompts from any of the selected categories can show up!";
     public const string MASHUP_ICON = "pregunta";
-    // Gameplay strings
-    public const string CORRECT = "Bien";
-    public const string CORRECT_EN = "Correct";
-    public const string SKIP = "Paso";
-    public const string SKIP_EN = "Skipped";
-    public const string TIME_OVER = "¡Tiempo!";
-    public const string TIME_OVER_EN = "Time's up!";
-    public const string NOTEAM = "que adivines";
-    public const string NOTEAM_EN = "Prepare yourself";
-    public const string DEFAULT_TEAM1 = "Equipo 1";
-    public const string DEFAULT_TEAM2 = "Equipo 2";
-    public const string DEFAULT_TEAM1_EN = "Team 1";
-    public const string DEFAULT_TEAM2_EN = "Team 2";
     public const string DEFAULT_ICON = "default";
     // Scenes
     public const string SCENE_MAINMENU = "MainMenu";
@@ -47,6 +32,9 @@ public static class Const
     public static Color TeamsEnabledTextColor = new(0.67f, 0.286f, 0.023f, 1f);
     public static Color TeamsDisabledTextColor = new(0.4f, 0.4f, 0.4f, 1f);
 
+    /// <summary>
+    /// Whether the game is in English. Only used to pick data files; texts come from the string table (see <see cref="Strings"/>).
+    /// </summary>
     public static bool EnglishLocaleActive()
     {
         return LocalizationSettings.SelectedLocale != null && LocalizationSettings.SelectedLocale.Identifier.Code == "en";

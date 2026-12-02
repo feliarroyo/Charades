@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
-using UnityEngine.Localization.Settings;
 
 /// <summary>
 /// This script contains the behaviour of the control scheme selector 
@@ -11,8 +10,7 @@ using UnityEngine.Localization.Settings;
 /// </summary>
 public class ControlSelector : MonoBehaviour
 {
-    private static string[] labels = new string[6]{"Pantalla o sensor", "Pantalla táctil", "Sensor",
-    "Screen or Gyro", "Touchscreen", "Gyroscope"};
+    private static readonly string[] labelKeys = { "controlsBoth", "controlsTouch", "controlsMotion" }; // by index, see GetCurrentIndex
     public TextMeshProUGUI text_space;
    
     // Start is called before the first frame update
@@ -31,11 +29,7 @@ public class ControlSelector : MonoBehaviour
     /// <returns></returns>
     private string GetCurrentLabel()
     {
-        int index = GetCurrentIndex();
-        if (Const.EnglishLocaleActive())
-            return labels[index + 3];
-        else
-            return labels[index];
+        return Strings.Get(labelKeys[GetCurrentIndex()]);
     }
 
     /// <summary>
