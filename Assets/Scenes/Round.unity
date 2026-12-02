@@ -241,14 +241,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6b883870f68ebc642ade7fb63fbbf1cd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  mainText: {fileID: 0}
-  hitsText: {fileID: 0}
-  sounds:
-  - {fileID: 222939320}
-  - {fileID: 222939319}
-  - {fileID: 222939318}
-  timer: {fileID: 0}
-  isRoundOver: 0
+  correctSound: {fileID: 222939320}
+  skipSound: {fileID: 222939319}
+  timeUpSound: {fileID: 222939318}
 --- !u!4 &222939317
 Transform:
   m_ObjectHideFlags: 0

@@ -2379,8 +2379,8 @@ PrefabInstance:
     m_TransformParent: {fileID: 1224467248}
     m_Modifications:
     - target: {fileID: 21577230035951434, guid: 6f51a95275690cc4f939e536c9c682ec, type: 3}
-      propertyPath: parameter
-      value: sound
+      propertyPath: setting
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 397394636926232770, guid: 6f51a95275690cc4f939e536c9c682ec, type: 3}
       propertyPath: m_AnchorMax.x
@@ -2701,8 +2701,8 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 1830783255}
     - target: {fileID: 21577230035951434, guid: 6f51a95275690cc4f939e536c9c682ec, type: 3}
-      propertyPath: parameter
-      value: timer
+      propertyPath: setting
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 397394636926232770, guid: 6f51a95275690cc4f939e536c9c682ec, type: 3}
       propertyPath: m_AnchorMax.x
@@ -3756,8 +3756,8 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 157045104}
     - target: {fileID: 21577230035951434, guid: 6f51a95275690cc4f939e536c9c682ec, type: 3}
-      propertyPath: parameter
-      value: mashupRoundCount
+      propertyPath: setting
+      value: 4
       objectReference: {fileID: 0}
     - target: {fileID: 397394636926232770, guid: 6f51a95275690cc4f939e536c9c682ec, type: 3}
       propertyPath: m_AnchorMax.x
@@ -25920,8 +25920,8 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 1955228965}
     - target: {fileID: 21577230035951434, guid: 6f51a95275690cc4f939e536c9c682ec, type: 3}
-      propertyPath: parameter
-      value: waitTimer
+      propertyPath: setting
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 397394636926232770, guid: 6f51a95275690cc4f939e536c9c682ec, type: 3}
       propertyPath: m_AnchorMax.x
