@@ -485,11 +485,13 @@ MonoBehaviour:
   - m_Id: 40000000000000006
     m_Localized: "{0} {0:plural:acierto|aciertos}"
     m_Metadata:
-      m_Items: []
+      m_Items:
+      - rid: 8464436551449837616
   - m_Id: 40000000000000007
     m_Localized: "({0} sin responder)"
     m_Metadata:
-      m_Items: []
+      m_Items:
+      - rid: 8464436551449837616
   - m_Id: 40000000000000008
     m_Localized: "\xA1Fin del juego!"
     m_Metadata:

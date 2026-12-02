@@ -491,11 +491,13 @@ MonoBehaviour:
   - m_Id: 40000000000000006
     m_Localized: '{0} {0:plural:point|points}'
     m_Metadata:
-      m_Items: []
+      m_Items:
+      - rid: 8464436551449837617
   - m_Id: 40000000000000007
     m_Localized: ({0} unanswered)
     m_Metadata:
-      m_Items: []
+      m_Items:
+      - rid: 8464436551449837617
   - m_Id: 40000000000000008
     m_Localized: Game Over!
     m_Metadata:
