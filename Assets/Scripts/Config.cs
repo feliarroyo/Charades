@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class Config : MonoBehaviour
 {
@@ -13,6 +14,21 @@ public class Config : MonoBehaviour
         MenuConfig();
         AudioSources.Music.volume = Settings.MusicVolume;
         AudioSources.SoundEffects.volume = Settings.SoundVolume;
+        // This object persists between scenes (DontDestroy), so Start only runs on the first
+        // main menu load: reapply menu settings whenever the main menu is loaded again
+        // (e.g. when leaving a round from the pause menu).
+        SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+
+    void OnDestroy()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+    }
+
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        if (scene.name == Const.SCENE_MAINMENU)
+            MenuConfig();
     }
 
     /// <summary>
