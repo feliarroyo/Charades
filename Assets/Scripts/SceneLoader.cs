@@ -1,5 +1,5 @@
+using System;
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -7,76 +7,59 @@ public class SceneLoader : MonoBehaviour
 {
     private static string lastScene = Const.SCENE_MAINMENU;
     private static bool isLoading = false;
-    private bool ready = false;
+    private bool preloadedSceneReady = false;
+
     public void LoadScene(string sceneName){
         if (isLoading)
             return;
         lastScene = SceneManager.GetActiveScene().name;
-        StartCoroutine(LoadSceneAsync(sceneName));
-    }
-    
-    void Start(){
-        ready = false;
+        StartCoroutine(LoadAsync(sceneName, () => true));
     }
 
-    public void PreloadScene(string sceneName){
-        ready = false;
-        StartCoroutine(PreloadSceneAsync(sceneName));
-    }
-    IEnumerator PreloadSceneAsync(string sceneName){
-        yield return null;
-        AsyncOperation asyncLoad = SceneManager.LoadSceneAsync(sceneName);
-        asyncLoad.allowSceneActivation = false;
-        isLoading = true;
-        while (!asyncLoad.isDone)
-        {
-            if (asyncLoad.progress >= 0.9f)
-            {
-                isLoading = false;
-                if (ready == true)
-                    asyncLoad.allowSceneActivation = true;
-            }
-            yield return null;
-        }
-    }
-
-    public void loadPreloaded(){
-        ready = true;
-    }
-
-
-    IEnumerator LoadSceneAsync(string sceneName){
-        AsyncOperation asyncLoad = SceneManager.LoadSceneAsync(sceneName);
-        isLoading = true;
-        while (!asyncLoad.isDone)
-        {
-            if (asyncLoad.progress >= 0.9f)
-            {
-                isLoading = false;
-                asyncLoad.allowSceneActivation = true;
-            }
-            yield return null;
-        }
-    }
-
+    /// <summary>
+    /// Loads the scene opened before the current one.
+    /// </summary>
     public void LoadLastScene(){
         if (isLoading)
             return;
-        StartCoroutine(LoadLastSceneAsync());
-    }
-    IEnumerator LoadLastSceneAsync(){
-        AsyncOperation asyncLoad = SceneManager.LoadSceneAsync(lastScene);
+        string sceneName = lastScene;
         lastScene = SceneManager.GetActiveScene().name;
-        isLoading = true;
+        StartCoroutine(LoadAsync(sceneName, () => true));
+    }
+
+    /// <summary>
+    /// Starts loading a scene in the background, to be shown once <see cref="loadPreloaded"/> is called.
+    /// </summary>
+    public void PreloadScene(string sceneName){
+        preloadedSceneReady = false;
+        StartCoroutine(PreloadAsync(sceneName));
+    }
+
+    public void loadPreloaded(){
+        preloadedSceneReady = true;
+    }
+
+    private IEnumerator PreloadAsync(string sceneName){
+        yield return null;
+        yield return LoadAsync(sceneName, () => preloadedSceneReady);
+    }
+
+    /// <summary>
+    /// Loads a scene asynchronously, switching to it once loaded and allowed.
+    /// </summary>
+    /// <param name="mayActivate">Whether the loaded scene can be shown yet.</param>
+    private static IEnumerator LoadAsync(string sceneName, Func<bool> mayActivate){
+        AsyncOperation asyncLoad = SceneManager.LoadSceneAsync(sceneName);
         asyncLoad.allowSceneActivation = false;
+        isLoading = true;
         while (!asyncLoad.isDone)
         {
-            if (asyncLoad.progress >= 0.9f)
+            if (asyncLoad.progress >= 0.9f) // loaded, waiting for activation
             {
                 isLoading = false;
-                asyncLoad.allowSceneActivation = true;
+                if (mayActivate())
+                    asyncLoad.allowSceneActivation = true;
             }
-            
             yield return null;
         }
     }
