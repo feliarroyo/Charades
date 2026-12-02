@@ -55,6 +55,53 @@ public static class CustomCategoryFiles
         return fileName;
     }
 
+    /// <summary>
+    /// If not previously created, creates the folder that stores custom categories.
+    /// </summary>
+    public static void EnsureDirectory()
+    {
+        Directory.CreateDirectory(Const.customDirectory); // does nothing if it already exists
+    }
+
+    /// <summary>
+    /// Reads and validates a custom category file.
+    /// </summary>
+    /// <returns>True if the file could be read and holds a valid category.</returns>
+    public static bool TryLoad(string path, out Category category)
+    {
+        category = null;
+        string json;
+        try
+        {
+            json = File.ReadAllText(path);
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning($"Could not read custom category file {path}: {e.Message}");
+            return false;
+        }
+        return TryParse(json, out category);
+    }
+
+    /// <summary>
+    /// Removes a custom category from the selection and deletes its file.
+    /// </summary>
+    public static void Delete(Category category, string path)
+    {
+        Competition.RemoveCategory(category);
+        File.Delete(path);
+    }
+
+    /// <summary>
+    /// Opens the file explorer at the given folder, or at a file's folder with the file selected.
+    /// </summary>
+    public static void ShowInExplorer(string path)
+    {
+        path = path.Replace('/', '\\'); // explorer doesn't like front slashes
+        string arguments = File.Exists(path) ? "/select," + path : path;
+        System.Diagnostics.Process.Start("explorer.exe", arguments);
+    }
+
     /// <returns>Path in which a custom category with the given title is saved.</returns>
     public static string GetPathForTitle(string title)
     {
@@ -110,16 +157,7 @@ public static class CustomCategoryFiles
         {
             if (IsSamePath(file, ignoredPath))
                 continue;
-            string json;
-            try
-            {
-                json = File.ReadAllText(file);
-            }
-            catch (Exception)
-            {
-                continue;
-            }
-            if (TryParse(json, out Category other) &&
+            if (TryLoad(file, out Category other) &&
                 string.Equals(Normalize(other.title), normalizedTitle, StringComparison.OrdinalIgnoreCase))
                 return true;
         }
