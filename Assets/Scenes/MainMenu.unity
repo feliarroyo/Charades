@@ -834,38 +834,17 @@ MonoBehaviour:
   m_GameObject: {fileID: 53756684}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 69beb381e244f92449b8c4cf954630e9, type: 3}
+  m_Script: {fileID: 11500000, guid: 6e89ee2987714f74e8b11a63d9cab484, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_TrackedObjects:
-  - rid: 5848738243194126563
-  references:
-    version: 2
-    RefIds:
-    - rid: 5848738243194126563
-      type: {class: TrackedUGuiGraphic, ns: UnityEngine.Localization.PropertyVariants.TrackedObjects, asm: Unity.Localization}
-      data:
-        m_Target: {fileID: 53756688}
-        m_TrackedProperties:
-          items:
-          - rid: 5848738243194126564
-        m_UpdateType: 0
-    - rid: 5848738243194126564
-      type: {class: LocalizedAssetProperty, ns: UnityEngine.Localization.PropertyVariants.TrackedProperties, asm: Unity.Localization}
-      data:
-        m_Localized:
-          rid: 5848738243194126565
-        m_PropertyPath: m_Sprite
-    - rid: 5848738243194126565
-      type: {class: LocalizedSprite, ns: UnityEngine.Localization, asm: Unity.Localization}
-      data:
-        m_TableReference:
-          m_TableCollectionName: GUID:28bc1c937702b7e49b01e276c25e63fd
-        m_TableEntryReference:
-          m_KeyId: 7707155308544
-          m_Key: 
-        m_FallbackState: 0
-        m_WaitForCompletion: 0
+  localizedSprite:
+    m_TableReference:
+      m_TableCollectionName: GUID:28bc1c937702b7e49b01e276c25e63fd
+    m_TableEntryReference:
+      m_KeyId: 7707155308544
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
 --- !u!1 &70949349
 GameObject:
   m_ObjectHideFlags: 0
@@ -17848,38 +17827,17 @@ MonoBehaviour:
   m_GameObject: {fileID: 1210825904}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 69beb381e244f92449b8c4cf954630e9, type: 3}
+  m_Script: {fileID: 11500000, guid: 6e89ee2987714f74e8b11a63d9cab484, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_TrackedObjects:
-  - rid: 5848738243194126530
-  references:
-    version: 2
-    RefIds:
-    - rid: 5848738243194126530
-      type: {class: TrackedUGuiGraphic, ns: UnityEngine.Localization.PropertyVariants.TrackedObjects, asm: Unity.Localization}
-      data:
-        m_Target: {fileID: 1210825908}
-        m_TrackedProperties:
-          items:
-          - rid: 5848738243194126531
-        m_UpdateType: 0
-    - rid: 5848738243194126531
-      type: {class: LocalizedAssetProperty, ns: UnityEngine.Localization.PropertyVariants.TrackedProperties, asm: Unity.Localization}
-      data:
-        m_Localized:
-          rid: 5848738243194126532
-        m_PropertyPath: m_Sprite
-    - rid: 5848738243194126532
-      type: {class: LocalizedSprite, ns: UnityEngine.Localization, asm: Unity.Localization}
-      data:
-        m_TableReference:
-          m_TableCollectionName: GUID:28bc1c937702b7e49b01e276c25e63fd
-        m_TableEntryReference:
-          m_KeyId: 4257768087552
-          m_Key: 
-        m_FallbackState: 0
-        m_WaitForCompletion: 0
+  localizedSprite:
+    m_TableReference:
+      m_TableCollectionName: GUID:28bc1c937702b7e49b01e276c25e63fd
+    m_TableEntryReference:
+      m_KeyId: 4257768087552
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
 --- !u!1 &1224467247
 GameObject:
   m_ObjectHideFlags: 0
@@ -21294,38 +21252,17 @@ MonoBehaviour:
   m_GameObject: {fileID: 1597447308}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 69beb381e244f92449b8c4cf954630e9, type: 3}
+  m_Script: {fileID: 11500000, guid: 6e89ee2987714f74e8b11a63d9cab484, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_TrackedObjects:
-  - rid: 5848738243194126369
-  references:
-    version: 2
-    RefIds:
-    - rid: 5848738243194126369
-      type: {class: TrackedUGuiGraphic, ns: UnityEngine.Localization.PropertyVariants.TrackedObjects, asm: Unity.Localization}
-      data:
-        m_Target: {fileID: 1597447312}
-        m_TrackedProperties:
-          items:
-          - rid: 5848738243194126370
-        m_UpdateType: 0
-    - rid: 5848738243194126370
-      type: {class: LocalizedAssetProperty, ns: UnityEngine.Localization.PropertyVariants.TrackedProperties, asm: Unity.Localization}
-      data:
-        m_Localized:
-          rid: 5848738243194126371
-        m_PropertyPath: m_Sprite
-    - rid: 5848738243194126371
-      type: {class: LocalizedSprite, ns: UnityEngine.Localization, asm: Unity.Localization}
-      data:
-        m_TableReference:
-          m_TableCollectionName: GUID:28bc1c937702b7e49b01e276c25e63fd
-        m_TableEntryReference:
-          m_KeyId: 4046450663424
-          m_Key: 
-        m_FallbackState: 0
-        m_WaitForCompletion: 0
+  localizedSprite:
+    m_TableReference:
+      m_TableCollectionName: GUID:28bc1c937702b7e49b01e276c25e63fd
+    m_TableEntryReference:
+      m_KeyId: 4046450663424
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
 --- !u!1 &1602602510
 GameObject:
   m_ObjectHideFlags: 0
@@ -23968,7 +23905,6 @@ GameObject:
   - component: {fileID: 1910016604}
   - component: {fileID: 1910016606}
   - component: {fileID: 1910016607}
-  - component: {fileID: 1910016608}
   - component: {fileID: 1910016609}
   m_Layer: 2
   m_Name: Title
@@ -24035,47 +23971,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &1910016608
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1910016603}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 69beb381e244f92449b8c4cf954630e9, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  m_TrackedObjects:
-  - rid: 5848738243194126361
-  references:
-    version: 2
-    RefIds:
-    - rid: 5848738243194126361
-      type: {class: TrackedUGuiGraphic, ns: UnityEngine.Localization.PropertyVariants.TrackedObjects, asm: Unity.Localization}
-      data:
-        m_Target: {fileID: 1910016607}
-        m_TrackedProperties:
-          items:
-          - rid: 5848738243194126362
-        m_UpdateType: 0
-    - rid: 5848738243194126362
-      type: {class: LocalizedAssetProperty, ns: UnityEngine.Localization.PropertyVariants.TrackedProperties, asm: Unity.Localization}
-      data:
-        m_Localized:
-          rid: 5848738243194126363
-        m_PropertyPath: m_Sprite
-    - rid: 5848738243194126363
-      type: {class: LocalizedSprite, ns: UnityEngine.Localization, asm: Unity.Localization}
-      data:
-        m_TableReference:
-          m_TableCollectionName: GUID:28bc1c937702b7e49b01e276c25e63fd
-        m_TableEntryReference:
-          m_KeyId: 2501810135040
-          m_Key: 
-        m_FallbackState: 0
-        m_WaitForCompletion: 0
 --- !u!114 &1910016609
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -24092,7 +23987,7 @@ MonoBehaviour:
     m_TableReference:
       m_TableCollectionName: GUID:28bc1c937702b7e49b01e276c25e63fd
     m_TableEntryReference:
-      m_KeyId: 0
+      m_KeyId: 2501810135040
       m_Key: 
     m_FallbackState: 0
     m_WaitForCompletion: 0
